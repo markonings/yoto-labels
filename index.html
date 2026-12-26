@@ -50,14 +50,14 @@ body:not(.has) #add:hover,.has #pdf:hover{background:var(--mg-pink-hover)}
 main{max-width:1280px;margin:auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 32px;align-items:start}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .view{position:sticky;top:16px;display:grid;gap:16px}
-.sheet{position:relative;aspect-ratio:210/297;width:min(100%,calc((100vh - 130px)*.707));min-width:min(100%,330px);margin:auto;background:#fff;border-radius:4px}
+.sheet{position:relative;overflow:hidden;aspect-ratio:var(--pw,210)/var(--ph,297);width:min(100%,calc((100vh - 130px)*var(--pw,210)/var(--ph,297)));min-width:min(100%,330px);margin:auto;background:#fff;border-radius:4px}
 .slot,.slot:hover:not(:disabled){border-radius:4%/2.8%}
 .slot{position:absolute;padding:0;min-height:0;background:var(--mg-lilac-2);color:var(--mg-ink-soft);font-size:14px;overflow:hidden}
 .slot canvas{width:100%;height:100%;display:block}
 .slot[data-l]{touch-action:pan-y;cursor:pointer}.slot.sel{outline:4px solid var(--mg-blue);outline-offset:1px;cursor:grab;touch-action:none}
 .slot:focus-visible{outline:4px solid var(--mg-ink);outline-offset:1px}
 .slot.skip{background:repeating-linear-gradient(45deg,#b9beff 0 8px,var(--mg-lilac-2) 8px 16px);color:var(--mg-ink)}
-.slot i{position:absolute;inset:-.4% 5%;border:1.5px dashed #fff;border-radius:6%/3.8%;box-shadow:0 0 0 1px #0007,inset 0 0 0 1px #0007;pointer-events:none}
+.slot i{position:absolute;border:1.5px dashed #fff;border-radius:6%/3.8%;box-shadow:0 0 0 1px #0007,inset 0 0 0 1px #0007;pointer-events:none}
 .pager{justify-content:center}.pager button{background:var(--surface-card)}.pager button[aria-pressed=true]{background:var(--selected)}
 #pg{padding:0 6px;font-weight:700}
 
@@ -74,6 +74,7 @@ main{max-width:1280px;margin:auto;padding:24px 16px 48px;display:grid;grid-templ
 input[type=range]{accent-color:var(--text-accent)}
 input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--text-accent);flex:none}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+#agInfo,#eigen{display:grid;gap:14px}
 .hint{color:var(--text-secondary);font-size:14px}
 #msg{min-height:22px;font-weight:700}.warn{color:var(--bad);font-weight:700}#name{overflow-wrap:anywhere}
 ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;color:var(--text-accent)}
@@ -84,7 +85,7 @@ ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;co
 </style></head><body>
 <header class="top">
 <h1 aria-label="Print je eigen Yoto labels"><span aria-hidden="true">Print je eigen Yoto</span><span class="mid" aria-hidden="true"><i style="--w:50%">l</i><i style="--w:98%">a</i><i style="--w:122%">b</i><i style="--w:122%">e</i><i style="--w:98%">l</i><i style="--w:50%">s</i></span></h1>
-<div class="under"><p>Speciaal voor het A4-stickervel van Apostrophe Games: 9 stickers van 60 × 85 mm, op ware grootte.</p>
+<div class="under"><p>Speciaal voor het A4-stickervel van Apostrophe Games: 9 stickers van 60 × 85 mm. Heb je een ander vel? Vul dan je eigen maten in.</p>
 <div class="row"><button id="add">Afbeeldingen kiezen</button><button id="pdf" disabled>Pdf downloaden</button><input id="file" type="file" accept="image/*" multiple hidden></div></div>
 </header>
 <main>
@@ -103,19 +104,28 @@ ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;co
 <p class="hint">Sleep het beeld in het vel om te schuiven, of gebruik de pijltjestoetsen.</p>
 <div class="row"><button id="earlier">Naar voren</button><button id="later">Naar achteren</button><button id="del">Verwijderen</button></div>
 </section>
-<section class="card"><h2>Dit stickervel heb je nodig</h2>
-<p>De maten in deze app kloppen alleen voor de blanco speelkaartstickers van Apostrophe Games op <strong>A4</strong>: 3 × 3 stickers van 60 × 85 mm.</p>
-<p><a href="https://www.amazon.de/dp/B0FJZZ2B96" target="_blank" rel="noopener noreferrer">Bekijk het A4-stickervel op Amazon</a></p>
-<p class="hint">Let op: hetzelfde product bestaat ook op het Amerikaanse formaat US Letter. Dat past hier niet. Kijk voor je bestelt of er A4 bij staat.</p></section>
+<section class="card"><h2>Welk stickervel heb je?</h2>
+<div class="row"><button id="vAg">Apostrophe Games A4</button><button id="vEigen">Ander vel</button></div>
+<div id="agInfo"><p>Blanco speelkaartstickers, 3 × 3 stickers van 60 × 85 mm. Hier is de app voor gemaakt.</p>
+<p><a href="https://www.amazon.com/dp/B0CZ7LPVKM" target="_blank" rel="noopener noreferrer">Bekijk het stickervel op Amazon</a></p>
+<p class="hint">Kijk voor je bestelt of er A4 bij staat.</p></div>
+<div id="eigen" hidden><p>Neem de maten over van de verpakking of meet je vel op.</p>
+<div class="row" role="group" aria-label="Papierformaat"><button id="pA4">A4</button><button id="pLetter">US Letter</button></div>
+<div class="two"><label class="field">Stickers naast elkaar<input id="cols" type="number" min="1" max="10" step="1"></label><label class="field">Stickers onder elkaar<input id="rows" type="number" min="1" max="20" step="1"></label>
+<label class="field">Breedte sticker (mm)<input id="lw" type="number" min="10" max="216" step="0.1"></label><label class="field">Hoogte sticker (mm)<input id="lh" type="number" min="10" max="297" step="0.1"></label>
+<label class="field">Rand links (mm)<input id="left" type="number" min="0" max="150" step="0.1"></label><label class="field">Rand boven (mm)<input id="top" type="number" min="0" max="150" step="0.1"></label>
+<label class="field">Ruimte ertussen, breed (mm)<input id="gx" type="number" min="0" max="100" step="0.1"></label><label class="field">Ruimte ertussen, hoog (mm)<input id="gy" type="number" min="0" max="100" step="0.1"></label></div>
+<p class="hint">Meet tot de rand van de sticker, niet tot het beeld. Print daarna eerst het testvel.</p></div>
+<p id="past" class="warn" role="alert" hidden></p></section>
 <section class="card"><h2>Beeld en Yoto-kaart</h2>
-<p>De sticker is 60 mm breed, een Yoto-kaart 54 mm. Wat buiten de stippellijn valt, steekt over de kaart en snijd je na het plakken weg.</p>
+<p id="kaart"></p>
 <div class="row"><button id="fLabel">Beeld op hele sticker</button><button id="fCard">Beeld op kaartmaat</button></div>
 <div><label class="chk"><input id="guide" type="checkbox">Stippellijn tonen in voorbeeld</label>
 <label class="chk"><input id="cut" type="checkbox">Snijlijn van de kaart meeprinten</label></div>
 <label class="field">Uitloop rondom de sticker (mm)<input id="bleed" type="number" min="0" max="2.5" step="0.5"></label>
 <p class="hint">1 mm uitloop voorkomt witte randjes als de printer iets verschuift.</p></section>
 <section class="card"><h2>Precies passend maken</h2>
-<ol><li>Download het testvel en print het op gewoon papier: A4, 100% of ware grootte, nooit passend maken.</li><li>Houd het samen met een stickervel tegen het licht.</li><li>Vul in wat afwijkt. De correctie geldt daarna voor elke pdf.</li></ol>
+<ol><li>Download het testvel en print het op gewoon papier: <span id="fmt">A4</span>, 100% of ware grootte, nooit passend maken.</li><li>Houd het samen met een stickervel tegen het licht.</li><li>Vul in wat afwijkt. De correctie geldt daarna voor elke pdf.</li></ol>
 <button id="test">Testvel downloaden</button>
 <div class="two"><label class="field">Naar rechts (mm)<input id="ox" type="number" step="0.1" min="-10" max="10"></label><label class="field">Naar beneden (mm)<input id="oy" type="number" step="0.1" min="-10" max="10"></label>
 <label class="field">Lijn van 180 mm meet<input id="mx" type="number" step="0.1" min="170" max="190"></label><label class="field">Lijn van 250 mm meet<input id="my" type="number" step="0.1" min="237" max="263"></label></div>
@@ -126,32 +136,44 @@ ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;co
 <p class="hint">Je afbeeldingen blijven in deze browser en worden nergens naartoe gestuurd. Deze pagina is niet verbonden aan Yoto of Apostrophe Games.</p>
 </div></main>
 <script>{
-const $=i=>document.getElementById(i),LW=60,LH=85,MX=10,MY=16,GAP=5,K=72/25.4,R=14;
-const slotXY=i=>[MX+i%3*(LW+GAP),MY+(i/3|0)*(LH+GAP)];
-let L=[],skip=new Set,page=0,sel=null,skipMode=false,gone=null,dl=null,S={frame:'label',guide:true,cut:false,bleed:1,ox:0,oy:0,mx:180,my:250};
+const $=i=>document.getElementById(i),K=72/25.4,R=14;
+// het stickervel in mm: papier, raster, sticker, rand en tussenruimte
+const PAPIER={A4:[210,297],'US Letter':[215.9,279.4]},AG={papier:'A4',cols:3,rows:3,lw:60,lh:85,left:10,top:16,gx:5,gy:5};
+let PW,PH,LW,LH,N,CW,CH,V;const mm=v=>+v.toFixed(3),nl=v=>String(+v.toFixed(1)).replace('.',',');
+const slotXY=i=>[mm(V.left+i%V.cols*(LW+V.gx)),mm(V.top+(i/V.cols|0)*(LH+V.gy))];
+let L=[],skip=new Set,page=0,sel=null,skipMode=false,gone=null,dl=null,S={frame:'label',guide:true,cut:false,bleed:1,ox:0,oy:0,mx:180,my:250,vel:'ag',eigen:{...AG}};
 try{Object.assign(S,JSON.parse(localStorage.yoto||'{}'))}catch{}
+function setVel(){V=S.vel=='eigen'?S.eigen:AG;[PW,PH]=PAPIER[V.papier];LW=V.lw;LH=V.lh;N=V.cols*V.rows;[CW,CH]=LW>LH?[85.6,54]:[54,85.6];
+ for(const i of skip)if(i>=N)skip.delete(i);if(skip.size>=N)skip.clear()}
+// uitloop mag de sticker ernaast niet raken
+const uitloop=()=>Math.min(S.bleed,V.cols>1?V.gx/2:9,V.rows>1?V.gy/2:9);
+function teveel(){const w=V.left+V.cols*LW+(V.cols-1)*V.gx,h=V.top+V.rows*LH+(V.rows-1)*V.gy;
+ return w>PW+.05?`Dit past niet: rand en stickers zijn samen ${nl(w)} mm breed, het vel is ${nl(PW)} mm.`:h>PH+.05?`Dit past niet: rand en stickers zijn samen ${nl(h)} mm hoog, het vel is ${nl(PH)} mm.`:''}
 const saveS=()=>{try{localStorage.yoto=JSON.stringify(S)}catch{}};
 // opslag van afbeeldingen in deze browser
 const db=new Promise(r=>{try{const q=indexedDB.open('yoto-labels',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
 let timer;const save=()=>{clearTimeout(timer);timer=setTimeout(async()=>{const d=await db;if(d)try{d.transaction('s','readwrite').objectStore('s').put({L:L.map(({img,...m})=>m),skip:[...skip]},'all')}catch{}},300)};
 const say=(t,u)=>{$('msg').textContent=t;$('undo').hidden=!u};
-function box(){return S.frame=='card'?[2.5,-.5,55,86]:[-S.bleed,-S.bleed,LW+2*S.bleed,LH+2*S.bleed]}
+function box(){const b=uitloop(),w=LW>LH?86:55,h=LW>LH?55:86;return S.frame=='card'?[(LW-w)/2,(LH-h)/2,w,h]:[-b,-b,LW+2*b,LH+2*b]}
 function geo(l){const[x,y,w,h]=box(),q=l.rot%180!=0,iw=q?l.img.height:l.img.width,ih=q?l.img.width:l.img.height,s=(l.fit=='contain'?Math.min:Math.max)(w/iw,h/ih)*l.zoom;
  const mx=Math.abs(iw*s-w)/2,my=Math.abs(ih*s-h)/2;l.dx=Math.max(-mx,Math.min(mx,l.dx));l.dy=Math.max(-my,Math.min(my,l.dy));return{cx:x+w/2+l.dx,cy:y+h/2+l.dy,s}}
 // tekent het label in mm; b = uitloop die zichtbaar is
 function paint(c,l,b,r,cut){c.width=Math.round((LW+2*b)*r);c.height=Math.round((LH+2*b)*r);const g=c.getContext('2d'),p=geo(l);
  g.fillStyle=l.col;g.fillRect(0,0,c.width,c.height);g.setTransform(r,0,0,r,b*r,b*r);g.imageSmoothingQuality='high';g.save();g.translate(p.cx,p.cy);g.rotate(l.rot*Math.PI/180);g.scale(p.s,p.s);g.drawImage(l.img,-l.img.width/2,-l.img.height/2);g.restore();
- if(cut){g.beginPath();g.roundRect(3,-.3,54,85.6,3.18);g.lineWidth=.45;g.strokeStyle='#fff';g.stroke();g.lineWidth=.2;g.strokeStyle='#444';g.stroke()}}
-function place(){const o=[];let i=0;for(const l of L)for(let n=0;n<l.count;n++){while(i<9&&skip.has(i))i++;o[i++]=l}return o}
-const pages=()=>Math.max(1,Math.ceil(place().length/9));
-function show(){const o=place();page=Math.min(page,pages()-1);$('sheet').textContent='';
- for(let i=0;i<9;i++){const l=o[page*9+i],b=document.createElement('button'),[x,y]=slotXY(i),sk=page==0&&skip.has(i);b.className='slot';
-  b.style.cssText=`left:${x/2.1}%;top:${y/2.97}%;width:${LW/2.1}%;height:${LH/2.97}%`;
-  if(l){b.dataset.l=l.id;b.setAttribute('aria-label',`Sticker ${i+1}: ${l.name}`);const c=document.createElement('canvas');paint(c,l,0,6,S.cut);b.append(c);if(S.guide)b.append(document.createElement('i'));if(l.id==sel)b.classList.add('sel')}
+ if(cut){g.beginPath();g.roundRect((LW-CW)/2,(LH-CH)/2,CW,CH,3.18);g.lineWidth=.45;g.strokeStyle='#fff';g.stroke();g.lineWidth=.2;g.strokeStyle='#444';g.stroke()}}
+function place(){const o=[];let i=0;for(const l of L)for(let n=0;n<l.count;n++){while(i<N&&skip.has(i))i++;o[i++]=l}return o}
+const pages=()=>Math.max(1,Math.ceil(place().length/N));
+function show(){const o=place();page=Math.min(page,pages()-1);$('sheet').textContent='';$('sheet').style.cssText=`--pw:${PW};--ph:${PH}`;
+ for(let i=0;i<N;i++){const l=o[page*N+i],b=document.createElement('button'),[x,y]=slotXY(i),sk=page==0&&skip.has(i);b.className='slot';
+  b.style.cssText=`left:${x/PW*100}%;top:${y/PH*100}%;width:${LW/PW*100}%;height:${LH/PH*100}%`;
+  if(l){b.dataset.l=l.id;b.setAttribute('aria-label',`Sticker ${i+1}: ${l.name}`);const c=document.createElement('canvas');paint(c,l,0,6,S.cut);b.append(c);if(S.guide){const k=document.createElement('i');k.style.inset=`${(LH-CH)/2/LH*100}% ${(LW-CW)/2/LW*100}%`;b.append(k)}if(l.id==sel)b.classList.add('sel')}
   else{b.textContent=sk?'Gebruikt':'Leeg';b.setAttribute('aria-label',`Sticker ${i+1}: ${sk?'gebruikt':'leeg'}`);if(sk)b.classList.add('skip')}
-  b.onclick=()=>{if(skipMode&&page==0){skip.has(i)?skip.delete(i):skip.size<8&&skip.add(i);save();show();$('sheet').children[i].focus()}else if(l){if(sel!=l.id){sel=l.id;mark();form()}}else if(!sk)$('file').click()};
+  b.onclick=()=>{if(skipMode&&page==0){skip.has(i)?skip.delete(i):skip.size<N-1&&skip.add(i);save();show();$('sheet').children[i].focus()}else if(l){if(sel!=l.id){sel=l.id;mark();form()}}else if(!sk)$('file').click()};
   if(l)drag(b,l);$('sheet').append(b)}
- $('pg').textContent=`Vel ${page+1} van ${pages()}`;$('prev').disabled=!page;$('next').disabled=page>=pages()-1;$('pdf').disabled=!L.length;$('clear').hidden=!L.length;document.body.classList.toggle('has',L.length>0);form()}
+ $('pg').textContent=`Vel ${page+1} van ${pages()}`;$('prev').disabled=!page;$('next').disabled=page>=pages()-1;velForm();$('pdf').disabled=!L.length||!!teveel();$('clear').hidden=!L.length;document.body.classList.toggle('has',L.length>0);form()}
+function velForm(){const e=S.vel=='eigen',f=teveel();$('vAg').setAttribute('aria-pressed',!e);$('vEigen').setAttribute('aria-pressed',e);$('agInfo').hidden=e;$('eigen').hidden=!e;
+ $('pA4').setAttribute('aria-pressed',V.papier=='A4');$('pLetter').setAttribute('aria-pressed',V.papier!='A4');$('past').hidden=!f;$('past').textContent=f;$('test').disabled=!!f;$('fmt').textContent=V.papier;
+ $('kaart').textContent=`De sticker is ${nl(LW)} × ${nl(LH)} mm, een Yoto-kaart ${nl(CW)} × ${nl(CH)} mm. `+(LW<CW-1||LH<CH-1?'De sticker bedekt dus niet de hele kaart.':'Wat buiten de stippellijn valt, steekt over de kaart en snijd je na het plakken weg.')}
 const mark=()=>document.querySelectorAll('.slot').forEach(b=>b.classList.toggle('sel',!!sel&&b.dataset.l==sel));
 const redraw=l=>{document.querySelectorAll(`.slot[data-l="${l.id}"] canvas`).forEach(c=>paint(c,l,0,6,S.cut));save()};
 function drag(b,l){b.onpointerdown=e=>{if(sel!=l.id||skipMode)return;b.setPointerCapture(e.pointerId);let x=e.clientX,y=e.clientY;const m=LW/b.offsetWidth;b.onpointermove=v=>{l.dx+=(v.clientX-x)*m;l.dy+=(v.clientY-y)*m;x=v.clientX;y=v.clientY;redraw(l)};b.onpointerup=b.onpointercancel=()=>b.onpointermove=null};
@@ -184,6 +206,10 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e
 for(const i of['guide','cut']){$(i).checked=S[i];$(i).onchange=()=>{S[i]=$(i).checked;saveS();show()}}
 const nums={bleed:[0,2.5,1],ox:[-10,10,0],oy:[-10,10,0],mx:[170,190,180],my:[237,263,250]};
 for(const i in nums){$(i).value=S[i];$(i).onchange=()=>{const[a,b,d]=nums[i],v=$(i).value===''?d:+$(i).value;S[i]=Math.max(a,Math.min(b,v));$(i).value=S[i];saveS();show()}}
+const vel=()=>{setVel();save();saveS();show()};
+$('vAg').onclick=()=>{S.vel='ag';vel()};$('vEigen').onclick=()=>{S.vel='eigen';vel()};
+$('pA4').onclick=()=>{S.eigen.papier='A4';vel()};$('pLetter').onclick=()=>{S.eigen.papier='US Letter';vel()};
+for(const i of['cols','rows','lw','lh','left','top','gx','gy']){const f=$(i);f.value=S.eigen[i];f.onchange=()=>{const v=f.value===''?AG[i]:Math.max(+f.min,Math.min(+f.max,+f.value));S.eigen[i]=+f.step==1?Math.round(v):v;f.value=S.eigen[i];vel()}}
 $('reset').onclick=()=>{for(const i of['ox','oy','mx','my'])$(i).value=S[i]=nums[i][2];saveS();say('Correctie gewist.')};
 $('fLabel').onclick=()=>{S.frame='label';saveS();show()};$('fCard').onclick=()=>{S.frame='card';saveS();show()};
 // pdf op ware grootte, in mm met de oorsprong linksboven
@@ -192,20 +218,20 @@ function makePdf(contents,imgs){const e=new TextEncoder,out=[],off=[];let len=0;
  w('%'+'PDF-1.4\n');w(new Uint8Array([37,226,227,207,211,10]));
  obj(1,'<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</PrintScaling/None>>>>');obj(2,`<</Type/Pages/Count ${P}/Kids[${contents.map((_,i)=>4+2*i+' 0 R').join(' ')}]>>`);obj(3,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>');
  const xo=imgs.map((_,i)=>`/I${i} ${I+i} 0 R`).join(' '),sx=180/S.mx,sy=250/S.my;
- contents.forEach((c,i)=>{const m=`${(K*sx).toFixed(6)} 0 0 ${(-K*sy).toFixed(6)} ${(K*(105-105*sx+S.ox)).toFixed(4)} ${(K*(297-148.5+148.5*sy-S.oy)).toFixed(4)} cm\n`,d=e.encode(m+c);
-  obj(4+2*i,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${(210*K).toFixed(3)} ${(297*K).toFixed(3)}]/Resources<</Font<</F 3 0 R>>/XObject<<${xo}>>>>/Contents ${5+2*i} 0 R>>`);obj(5+2*i,`<</Length ${d.length}>>`,d)});
+ contents.forEach((c,i)=>{const m=`${(K*sx).toFixed(6)} 0 0 ${(-K*sy).toFixed(6)} ${(K*(PW/2-PW/2*sx+S.ox)).toFixed(4)} ${(K*(PH-PH/2+PH/2*sy-S.oy)).toFixed(4)} cm\n`,d=e.encode(m+c);
+  obj(4+2*i,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${(PW*K).toFixed(3)} ${(PH*K).toFixed(3)}]/Resources<</Font<</F 3 0 R>>/XObject<<${xo}>>>>/Contents ${5+2*i} 0 R>>`);obj(5+2*i,`<</Length ${d.length}>>`,d)});
  imgs.forEach((g,i)=>obj(I+i,`<</Type/XObject/Subtype/Image/Width ${g.w}/Height ${g.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${g.d.length}>>`,g.d));
  const N=I+imgs.length,x=len;w(`xref\n0 ${N}\n0000000000 65535 f \n`+Array.from({length:N-1},(_,i)=>String(off[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(out,{type:'application/pdf'})}
-async function sheetPdf(){const o=place(),imgs=[],ix=new Map,c=document.createElement('canvas'),b=S.bleed;
+async function sheetPdf(){const o=place(),imgs=[],ix=new Map,c=document.createElement('canvas'),b=uitloop();
  for(const l of L){paint(c,l,b,R,S.cut);const bl=await toBlob(c,.94);ix.set(l,imgs.length);imgs.push({w:c.width,h:c.height,d:new Uint8Array(await bl.arrayBuffer())})}
- const pg=Array(pages()).fill('');o.forEach((l,i)=>{const[x,y]=slotXY(i%9);pg[i/9|0]+=`q ${LW+2*b} 0 0 ${-(LH+2*b)} ${x-b} ${y+LH+b} cm /I${ix.get(l)} Do Q\n`});return makePdf(pg,imgs)}
-function testPdf(){const t=(s,x,y,z=4)=>`BT /F ${z} Tf 1 0 0 -1 ${x} ${y} Tm (${s}) Tj ET\n`;let c='0.2 w 0 G\n';for(let i=0;i<9;i++){const[x,y]=slotXY(i);c+=`${x} ${y} ${LW} ${LH} re S\n`+t(String(i+1),x+3,y+7,5)}
- c+='0.85 0.1 0.2 RG 0.4 w 15 40 m 195 40 l S 15 37 m 15 43 l S 195 37 m 195 43 l S 30 23.5 m 30 273.5 l S 27 23.5 m 33 23.5 l S 27 273.5 m 33 273.5 l S\n';
- return makePdf([c+t('Deze lijn: 180 mm',84,38)+t('Deze lijn: 250 mm',33,150)+t('Testvel: print op 100%',79,60)],[])}
-async function give(make,filename,b){b.disabled=true;say('Pdf maken…');try{const data=await make();if(window.claude?.use){dl=dl||await claude.use('downloads');if(!dl)throw{code:'unavailable'};await dl.save({filename,data})}else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}say('Klaar. Print op A4 en kies 100% of ware grootte.')}
- catch(e){say(e.code=='declined'?'Download geannuleerd.':e.code=='rate_limited'?'Er staat al een downloadvraag open. Probeer het zo opnieuw.':'Downloaden lukt hier niet. Open deze pagina in een browser op je computer.')}b.disabled=false}
+ const pg=Array(pages()).fill('');o.forEach((l,i)=>{const[x,y]=slotXY(i%N);pg[i/N|0]+=`q ${mm(LW+2*b)} 0 0 ${mm(-(LH+2*b))} ${mm(x-b)} ${mm(y+LH+b)} cm /I${ix.get(l)} Do Q\n`});return makePdf(pg,imgs)}
+function testPdf(){const t=(s,x,y,z=4)=>`BT /F ${z} Tf 1 0 0 -1 ${x} ${y} Tm (${s}) Tj ET\n`;let c='0.2 w 0 G\n';const X=PW/2,Y=PH/2,p=(...v)=>v.map(mm).join(' ');for(let i=0;i<N;i++){const[x,y]=slotXY(i);c+=`${x} ${y} ${LW} ${LH} re S\n`+t(String(i+1),x+3,y+7,5)}
+ c+='0.85 0.1 0.2 RG 0.4 w '+`${p(X-90,40)} m ${p(X+90,40)} l S ${p(X-90,37)} m ${p(X-90,43)} l S ${p(X+90,37)} m ${p(X+90,43)} l S ${p(30,Y-125)} m ${p(30,Y+125)} l S ${p(27,Y-125)} m ${p(33,Y-125)} l S ${p(27,Y+125)} m ${p(33,Y+125)} l S\n`;
+ return makePdf([c+t('Deze lijn: 180 mm',mm(X-21),38)+t('Deze lijn: 250 mm',33,mm(Y+1.5))+t('Testvel: print op 100%',mm(X-26),60)],[])}
+async function give(make,filename,b){b.disabled=true;say('Pdf maken…');try{const data=await make();if(window.claude?.use){dl=dl||await claude.use('downloads');if(!dl)throw{code:'unavailable'};await dl.save({filename,data})}else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}say(`Klaar. Print op ${V.papier} en kies 100% of ware grootte.`)}
+ catch(e){say(e.code=='declined'?'Download geannuleerd.':e.code=='rate_limited'?'Er staat al een downloadvraag open. Probeer het zo opnieuw.':'Downloaden lukt hier niet. Open deze pagina in een browser op je computer.')}b.disabled=!!teveel()}
 $('pdf').onclick=()=>give(sheetPdf,'yoto-labels.pdf',$('pdf'));$('test').onclick=()=>give(testPdf,'yoto-testvel.pdf',$('test'));
 if(window.claude?.use)claude.use('downloads').then(d=>dl=d).catch(()=>{});
-show();
-db.then(d=>{if(!d)return;const q=d.transaction('s').objectStore('s').get('all');q.onsuccess=async()=>{const v=q.result;if(!v)return;const old=[];for(const m of v.L)try{old.push({...m,img:await shrink(m.blob)})}catch{}L=[...old,...L];v.skip.forEach(i=>skip.add(i));show();if(old.length)say('Je vorige vel staat weer klaar.')}});
+setVel();show();
+db.then(d=>{if(!d)return;const q=d.transaction('s').objectStore('s').get('all');q.onsuccess=async()=>{const v=q.result;if(!v)return;const old=[];for(const m of v.L)try{old.push({...m,img:await shrink(m.blob)})}catch{}L=[...old,...L];v.skip.forEach(i=>skip.add(i));setVel();show();if(old.length)say('Je vorige vel staat weer klaar.')}});
 }</script></body></html>
