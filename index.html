@@ -73,7 +73,7 @@ main{max-width:1280px;margin:auto;padding:24px 16px 48px;display:grid;grid-templ
 .field input{width:100%;height:32px;padding:0;border:0;background:none;color:var(--text-primary);font-size:19px;font-weight:800;outline:0}
 input[type=range]{accent-color:var(--text-accent)}
 input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--text-accent);flex:none}
-#koop{display:flex;flex-wrap:wrap;gap:8px 20px}#koop:empty{display:none}
+#koop{display:grid;gap:14px}#koop .hint{margin-top:4px;line-height:1.7}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
 #info,#eigen{display:grid;gap:14px}
 .hint{color:var(--text-secondary);font-size:14px}
@@ -107,7 +107,7 @@ ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;co
 </section>
 <section class="card"><h2>Welk stickervel heb je?</h2>
 <div class="row" id="vellen"></div>
-<div id="info"><p id="uitleg"></p><p id="koop"></p><p class="hint" id="let"></p></div>
+<div id="info"><p id="uitleg"></p><div id="koop"></div><p class="hint" id="let"></p></div>
 <div id="eigen" hidden><p>Neem de maten over van de verpakking of meet je vel op.</p>
 <div class="row" role="group" aria-label="Papierformaat"><button id="pA4">A4</button><button id="pLetter">US Letter</button></div>
 <div class="two"><label class="field">Stickers naast elkaar<input id="cols" type="number" min="1" max="10" step="1"></label><label class="field">Stickers onder elkaar<input id="rows" type="number" min="1" max="20" step="1"></label>
@@ -132,18 +132,25 @@ ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;co
 <button id="reset">Correctie wissen</button></section>
 </div>
 <button id="clear">Alle afbeeldingen wissen</button>
-<p class="hint">Je afbeeldingen blijven in deze browser en worden nergens naartoe gestuurd. Deze pagina is niet verbonden aan Yoto of Apostrophe Games.</p>
+<p class="hint">Je afbeeldingen blijven in deze browser en worden nergens naartoe gestuurd. Welke Amazon-winkel vooraan staat, leidt de app af uit de tijdzone van je browser. Deze pagina is niet verbonden aan Yoto of Apostrophe Games.</p>
 </div></main>
 <script>{
 const $=i=>document.getElementById(i),K=72/25.4,R=14;
 // het stickervel in mm: papier, raster, sticker, rand en tussenruimte
 const PAPIER={A4:[210,297],'US Letter':[215.9,279.4]},AG={papier:'A4',cols:3,rows:3,lw:60,lh:85,left:10,top:16,gx:5,gy:5};
-// bekende vellen; koop = [tekst, Amazon-pagina]
+// Amazon per land. Alleen productnummers waarvan vaststaat dat het daar het goede vel is: hetzelfde nummer kan elders een ander product zijn.
+const WINKEL={nl:['Nederland','amazon.nl'],be:['België','amazon.com.be'],de:['Duitsland','amazon.de'],fr:['Frankrijk','amazon.fr'],uk:['Verenigd Koninkrijk','amazon.co.uk'],us:['Verenigde Staten','amazon.com']};
+// ligt het niet in je eigen land, dan de eerste winkel uit dit rijtje
+const BUREN={nl:'de be fr uk us',be:'nl de fr uk us',de:'nl be fr uk us',fr:'be de nl uk us',uk:'de fr be nl us',us:'uk de be fr nl'};
+// land uit de tijdzone, anders uit de taal van de browser; er gaat niets naar buiten
+const LAND=(()=>{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'',k={'Europe/Amsterdam':'nl','Europe/Brussels':'be','Europe/Paris':'fr','Europe/London':'uk','Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de','Europe/Zurich':'de'}[z];
+ if(k)return k;if(z.startsWith('America/'))return'us';const g=(navigator.language||'').split('-').pop().toLowerCase();return{gb:'uk',at:'de',ch:'de'}[g]||(WINKEL[g]?g:'nl')})();
+// bekende vellen; koop = [product, productnummer per land]
 const VELLEN={
-ag:{naam:'Apostrophe Games A4',...AG,uitleg:'Blanco speelkaartstickers, 3 × 3 stickers van 60 × 85 mm. Hier is de app voor gemaakt.',koop:[['Bekijk het stickervel op Amazon','https://www.amazon.com/dp/B0CZ7LPVKM']],let:'Kijk voor je bestelt of er A4 bij staat.'},
-a8:{naam:'Avery A4, 8 stickers',beeld:'card',papier:'A4',cols:2,rows:4,lw:99.1,lh:67.7,left:4.7,top:13.1,gx:2.5,gy:0,uitleg:'Verzendetiketten van 99,1 × 67,7 mm, liggend. Je knipt rondom een rand weg.',koop:[['Avery J8165 voor inkjet','https://www.amazon.de/dp/B000I5ZJQC'],['Avery L7165 voor laser','https://www.amazon.de/dp/B004DW5RJA']],let:'Kies de uitvoering die bij je printer hoort. Het beeld staat een kwartslag gedraaid op het vel.'},
-us6:{naam:'Avery US Letter, 6 stickers',beeld:'card',papier:'US Letter',cols:2,rows:3,lw:101.6,lh:84.67,left:3.97,top:12.7,gx:4.76,gy:0,uitleg:'Verzendetiketten van 4 × 3⅓ inch (101,6 × 84,7 mm), liggend. Je knipt rondom een rand weg.',koop:[['Avery 8164 voor inkjet','https://www.amazon.com/dp/B000093L1K'],['Avery 5164 voor laser','https://www.amazon.com/dp/B00006HX4B']],let:'Alleen als je op Amerikaans papier print. Het beeld staat een kwartslag gedraaid op het vel.'},
-blanco:{naam:'Blanco stickerpapier A4',papier:'A4',cols:3,rows:3,lw:54,lh:85.6,left:18,top:14.1,gx:6,gy:6,snij:true,uitleg:'Eén grote sticker zonder voorgesneden vakken. De app print 9 labels op kaartmaat, met snijlijn. Je knipt alles zelf uit.',koop:[['Avery Zweckform 3478 voor inkjet en laser','https://www.amazon.nl/dp/B000122BGS']],let:'Verschuift je printer iets, dan maakt dat hier niet uit.'}};
+ag:{naam:'Apostrophe Games A4',...AG,uitleg:'Blanco speelkaartstickers, 3 × 3 stickers van 60 × 85 mm. Hier is de app voor gemaakt.',koop:[['Apostrophe Games A4',{de:'B0FJZZ2B96',be:'B0G5BLQSZW',fr:'B0G5BLQSZW',us:'B0CZ7LPVKM'}]],let:'Kijk voor je bestelt of er A4 bij staat. Dezelfde stickers bestaan ook op US Letter, en dat past niet.'},
+a8:{naam:'Avery A4, 8 stickers',beeld:'card',papier:'A4',cols:2,rows:4,lw:99.1,lh:67.7,left:4.7,top:13.1,gx:2.5,gy:0,uitleg:'Verzendetiketten van 99,1 × 67,7 mm, liggend. Je knipt rondom een rand weg.',koop:[['Avery J8165 voor inkjet',{de:'B000I5ZJQC',uk:'B000I5ZJQC',be:'B002BB42RS',fr:'B002BB42RS'}],['Avery L7165 voor laser',{nl:'B07MFBKR1V',de:'B004DW5RJA',uk:'B004DW5RJA',be:'B004DW5RJA',fr:'B004DW5RJA'}]],let:'Kies de uitvoering die bij je printer hoort. Het beeld staat een kwartslag gedraaid op het vel.'},
+us6:{naam:'Avery US Letter, 6 stickers',beeld:'card',papier:'US Letter',cols:2,rows:3,lw:101.6,lh:84.67,left:3.97,top:12.7,gx:4.76,gy:0,uitleg:'Verzendetiketten van 4 × 3⅓ inch (101,6 × 84,7 mm), liggend. Je knipt rondom een rand weg.',koop:[['Avery 8164 voor inkjet',{us:'B000093L1K'}],['Avery 5164 voor laser',{us:'B00006HX4B'}]],let:'Alleen als je op Amerikaans papier print. Het beeld staat een kwartslag gedraaid op het vel.'},
+blanco:{naam:'Blanco stickerpapier A4',papier:'A4',cols:3,rows:3,lw:54,lh:85.6,left:18,top:14.1,gx:6,gy:6,snij:true,uitleg:'Eén grote sticker zonder voorgesneden vakken. De app print 9 labels op kaartmaat, met snijlijn. Je knipt alles zelf uit.',koop:[['Avery Zweckform 3478 voor inkjet en laser',{nl:'B000122BGS',de:'B000122BGS',uk:'B000122BGS'}]],let:'Verschuift je printer iets, dan maakt dat hier niet uit.'}};
 let PW,PH,LW,LH,N,CW,CH,V;const mm=v=>+v.toFixed(3),nl=v=>String(+v.toFixed(1)).replace('.',',');
 const slotXY=i=>[mm(V.left+i%V.cols*(LW+V.gx)),mm(V.top+(i/V.cols|0)*(LH+V.gy))];
 let L=[],skip=new Set,page=0,sel=null,skipMode=false,gone=null,dl=null,S={frame:'label',guide:true,cut:false,bleed:1,ox:0,oy:0,mx:180,my:250,vel:'ag',eigen:{...AG}};
@@ -178,8 +185,12 @@ function show(){const o=place();page=Math.min(page,pages()-1);$('sheet').textCon
   b.onclick=()=>{if(skipMode&&page==0){skip.has(i)?skip.delete(i):skip.size<N-1&&skip.add(i);save();show();$('sheet').children[i].focus()}else if(l){if(sel!=l.id){sel=l.id;mark();form()}}else if(!sk)$('file').click()};
   if(l)drag(b,l);$('sheet').append(b)}
  $('pg').textContent=`Vel ${page+1} van ${pages()}`;$('prev').disabled=!page;$('next').disabled=page>=pages()-1;velForm();$('pdf').disabled=!L.length||!!teveel();$('clear').hidden=!L.length;document.body.classList.toggle('has',L.length>0);form()}
+function koop([naam,nr]){const d=document.createElement('div'),[eerst,...rest]=[LAND,...BUREN[LAND].split(' ')].filter(k=>nr[k]),
+ a=(k,tekst)=>{const e=document.createElement('a');e.href=`https://www.${WINKEL[k][1]}/dp/${nr[k]}`;e.target='_blank';e.rel='noopener noreferrer';e.textContent=tekst;return e};
+ d.append(a(eerst,`${naam} op ${WINKEL[eerst][1]}`));
+ if(rest.length){const p=document.createElement('p');p.className='hint';p.append('Ook in: ');rest.forEach((k,i)=>p.append(i?', ':'',a(k,WINKEL[k][0])));d.append(p)}return d}
 function velForm(){const e=S.vel=='eigen',f=teveel();for(const b of $('vellen').children)b.setAttribute('aria-pressed',b.dataset.v==S.vel);$('info').hidden=e;$('cut').checked=snij();$('cut').disabled=!!V.snij;
- if(!e){$('uitleg').textContent=V.uitleg;$('let').textContent=V.let;$('koop').replaceChildren(...V.koop.map(([t,h])=>{const a=document.createElement('a');a.href=h;a.target='_blank';a.rel='noopener noreferrer';a.textContent=t;return a}))}
+ if(!e){$('uitleg').textContent=V.uitleg;$('let').textContent=V.let;$('koop').replaceChildren(...V.koop.map(koop))}
  $('eigen').hidden=!e;
  $('pA4').setAttribute('aria-pressed',V.papier=='A4');$('pLetter').setAttribute('aria-pressed',V.papier!='A4');$('past').hidden=!f;$('past').textContent=f;$('test').disabled=!!f;$('fmt').textContent=V.papier;
  $('kaart').textContent=V.snij?'De labels zijn even groot als een Yoto-kaart: 54 × 85,6 mm. Knip op de snijlijn, ook de ronde hoeken.':`De sticker is ${nl(LW)} × ${nl(LH)} mm, een Yoto-kaart ${nl(CW)} × ${nl(CH)} mm. `+(LW<CW-1||LH<CH-1?'De sticker bedekt dus niet de hele kaart.':'Wat buiten de stippellijn valt, steekt over de kaart en snijd je na het plakken weg.')}
