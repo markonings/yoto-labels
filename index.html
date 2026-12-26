@@ -36,7 +36,6 @@ button[aria-pressed=true]{background:var(--selected);color:var(--selected-text);
 
 /* Kop */
 .top{background:var(--mg-blue);color:#fff;--focus:#fff;padding:clamp(24px,3vw,40px) max(16px,calc(50vw - 624px))}
-.logo{display:block;margin-bottom:14px}
 .top h1{font:850 clamp(28px,4vw,48px)/1.02 var(--font-display);font-stretch:88%;letter-spacing:-.02em}
 .mid{display:flex;margin-top:.16em;font-size:clamp(80px,9vw,112px);font-weight:900;line-height:.88;letter-spacing:0}
 .mid i{font-style:normal;font-stretch:var(--w);animation:widen .9s .15s var(--ease-spring) backwards}
@@ -88,7 +87,6 @@ ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;co
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <header class="top">
-<img class="logo" src="icon.svg" alt="" width="56" height="56">
 <h1 aria-label="Print je eigen Yoto labels"><span aria-hidden="true">Print je eigen Yoto</span><span class="mid" aria-hidden="true"><i style="--w:50%">l</i><i style="--w:98%">a</i><i style="--w:122%">b</i><i style="--w:122%">e</i><i style="--w:98%">l</i><i style="--w:50%">s</i></span></h1>
 <div class="under"><p>Speciaal voor het A4-stickervel van Apostrophe Games: 9 stickers van 60 × 85 mm. Heb je een ander vel? Kies het hieronder of vul je eigen maten in.</p>
 <div class="row"><button id="add">Afbeeldingen kiezen</button><button id="pdf" disabled>Pdf downloaden</button><input id="file" type="file" accept="image/*" multiple hidden></div></div>
