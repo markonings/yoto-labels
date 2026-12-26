@@ -12,6 +12,7 @@ Online: https://markonings.github.io/yoto-labels/
 - **Vel van Apostrophe Games:** marge 10 mm links/rechts, 16 mm boven/onder, tussenruimte 5 mm (`AG` bovenaan het script).
 - **Printen:** 100% / ware grootte. Print eerst het testvel op gewoon papier en vul de afwijking in.
 - **Privacy:** afbeeldingen blijven in je eigen browser (IndexedDB) en worden niet geüpload.
+- **Metingen:** na akkoord, via `/meten.js` uit `markonings.github.io`: `afbeelding_toegevoegd` (aantal) en `pdf_gemaakt`. Nooit bestandsnamen of beelden.
 - **Geheimen:** geen.
 
 Niet verbonden aan Yoto of Apostrophe Games.
