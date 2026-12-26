@@ -1,79 +1,129 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Yoto labels printen</title>
-<meta name="claude:search" content="Labelprinter voor Yoto-kaarten: upload jpg's, plaats ze op een A4-vel met 9 stickers van 60 bij 85 mm (3 bij 3) en download een printklare pdf op ware grootte. Met uitsnede, aantallen, testvel en printercorrectie. Vrolijke gele pagina met een groot voorbeeld van het vel. Ook wel: label maker, stickervel, sticker sheet template.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap">
+<meta name="description" content="Print je eigen labels voor Yoto-kaarten op het A4-stickervel van Apostrophe Games: 9 stickers van 60 × 85 mm, op ware grootte.">
+<meta name="theme-color" content="#2b36ff">
+<meta name="claude:search" content="Labelprinter voor Yoto-kaarten: upload jpg's, plaats ze op het A4-stickervel van Apostrophe Games met 9 stickers van 60 bij 85 mm (3 bij 3) en download een printklare pdf op ware grootte. Met uitsnede, aantallen, testvel en printercorrectie. Blauwe kop, lila pagina en een groot voorbeeld van het vel. Ook wel: label maker, stickervel, sticker sheet template.">
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffcf33,#1d1836);--ink:light-dark(#221b3d,#fff6da);--panel:light-dark(#fff,#2b2450);--line:light-dark(#cfc8e0,#56497f);--hot:light-dark(#d8324a,#ff7185);--on:light-dark(#fff,#221b3d);--soft:light-dark(#5b5376,#c9bfe6)}
+/* Stijl: marcogamers-design (claude-setup). Namen en waarden van de variabelen komen daarvandaan. */
+@font-face{font-family:"Anybody";src:url("fonts/anybody.woff2") format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url("fonts/hanken-grotesk.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;
+--mg-blue:#2b36ff;--mg-blue-hover:#4a54ff;--mg-pink:#ffb0e0;--mg-pink-hover:#ff94d5;--mg-ink:#0b0d2e;--mg-ink-soft:#50547f;--mg-lilac:#eceeff;--mg-lilac-2:#dfe2ff;
+--surface-page:light-dark(#eceeff,#0b0d2e);--surface-card:light-dark(#fff,#1b1e4b);--surface-card-2:light-dark(#dfe2ff,#2a2e66);
+--text-primary:light-dark(#0b0d2e,#f3f4ff);--text-secondary:light-dark(#50547f,#b4b8e6);--text-accent:light-dark(#2b36ff,#b9beff);
+--selected:light-dark(#0b0d2e,#fff);--selected-text:light-dark(#fff,#0b0d2e);--bad:light-dark(#b8230a,#ffb3a1);--focus:light-dark(#0b0d2e,#f3f4ff);
+--radius-sm:10px;--radius-md:14px;--radius-xl:32px;--radius-pill:999px;
+--font-sans:"Hanken Grotesk",system-ui,sans-serif;--font-display:"Anybody","Arial Black",sans-serif;--ease-spring:cubic-bezier(.3,1.5,.5,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Fredoka,system-ui,sans-serif;line-height:1.1;margin:0;font-weight:600}h1{font-size:clamp(32px,5vw,44px)}h2{font-size:21px}
-p{margin:0}button,input,select{font:inherit;color:inherit}
-button{min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:12px;background:transparent;font-weight:700;cursor:pointer}
-button:disabled{opacity:.45;cursor:default}
-button.go{background:var(--hot);border-color:var(--hot);color:var(--on)}
-button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
-:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
-input[type=number],input[type=color]{height:44px;width:100%;border:2px solid var(--line);border-radius:10px;background:transparent;padding:4px 10px;font-size:16px}
-input[type=range]{width:100%;height:44px;accent-color:var(--hot)}input[type=checkbox]{width:22px;height:22px;accent-color:var(--hot);flex:none}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--surface-page);color:var(--text-primary);font:400 16px/1.4 var(--font-sans);-webkit-text-size-adjust:100%;overflow-x:clip}
+h1,h2,p{margin:0}
+h2{font:900 28px/1.04 var(--font-display);font-stretch:78%;letter-spacing:-.02em;text-wrap:balance}
+a{color:var(--text-accent);font-weight:700;text-underline-offset:4px;text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:var(--radius-md);background:var(--surface-card-2);font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-radius .35s var(--ease-spring),background .2s}
+button:hover:not(:disabled){border-radius:22px}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:var(--selected);color:var(--selected-text);border-radius:var(--radius-pill)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+::selection{background:var(--mg-pink);color:var(--mg-ink)}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
-main{max-width:1240px;margin:auto;padding:24px 16px 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 32px;align-items:start}
-header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.view{position:sticky;top:16px;display:grid;gap:12px}
-.sheet{position:relative;aspect-ratio:210/297;width:min(100%,calc((100vh - 130px)*.707));min-width:min(100%,330px);margin:auto;background:#fffdf7;box-shadow:0 10px 30px #0004;border-radius:3px}
-.slot{position:absolute;padding:0;border:0;min-height:0;border-radius:4%/2.8%;background:#ece7f3;color:#5b5376;font-size:14px;overflow:hidden}
+
+/* Kop */
+.top{background:var(--mg-blue);color:#fff;--focus:#fff;padding:clamp(24px,3vw,40px) max(16px,calc(50vw - 624px))}
+.top h1{font:850 clamp(28px,4vw,48px)/1.02 var(--font-display);font-stretch:88%;letter-spacing:-.02em}
+.mid{display:flex;margin-top:.16em;font-size:clamp(80px,9vw,112px);font-weight:900;line-height:.88;letter-spacing:0}
+.mid i{font-style:normal;font-stretch:var(--w);animation:widen .9s .15s var(--ease-spring) backwards}
+@keyframes widen{from{font-stretch:50%}}
+.under{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between;margin-top:16px}
+.under p{max-width:44ch;font-size:18px;font-weight:500}
+.top button{min-height:54px;padding:0 26px;border-radius:var(--radius-pill);background:var(--mg-blue-hover);color:#fff;font:850 18px/1 var(--font-display);font-stretch:92%;letter-spacing:-.02em}
+.top button:hover:not(:disabled){border-radius:18px}
+/* Roze is de volgende stap: eerst kiezen, daarna downloaden */
+body:not(.has) #add,.has #pdf{background:var(--mg-pink);color:var(--mg-ink)}
+body:not(.has) #add:hover,.has #pdf:hover{background:var(--mg-pink-hover)}
+
+/* Vel */
+main{max-width:1280px;margin:auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 32px;align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.view{position:sticky;top:16px;display:grid;gap:16px}
+.sheet{position:relative;aspect-ratio:210/297;width:min(100%,calc((100vh - 130px)*.707));min-width:min(100%,330px);margin:auto;background:#fff;border-radius:4px}
+.slot,.slot:hover:not(:disabled){border-radius:4%/2.8%}
+.slot{position:absolute;padding:0;min-height:0;background:var(--mg-lilac-2);color:var(--mg-ink-soft);font-size:14px;overflow:hidden}
 .slot canvas{width:100%;height:100%;display:block}
-.slot[data-l]{touch-action:pan-y;cursor:pointer}.slot.sel{outline:4px solid #d8324a;outline-offset:1px;cursor:grab;touch-action:none}
-.slot.skip{background:repeating-linear-gradient(45deg,#d9d2e4 0 8px,#ece7f3 8px 16px)}
-.slot i{position:absolute;inset:-.4% 5%;border:1.5px dashed #fff;outline:0;border-radius:6%/3.8%;box-shadow:0 0 0 1px #0007,inset 0 0 0 1px #0007;pointer-events:none}
-.pager{justify-content:center}
-@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}.view{position:static}}
-</style>
+.slot[data-l]{touch-action:pan-y;cursor:pointer}.slot.sel{outline:4px solid var(--mg-blue);outline-offset:1px;cursor:grab;touch-action:none}
+.slot:focus-visible{outline:4px solid var(--mg-ink);outline-offset:1px}
+.slot.skip{background:repeating-linear-gradient(45deg,#b9beff 0 8px,var(--mg-lilac-2) 8px 16px);color:var(--mg-ink)}
+.slot i{position:absolute;inset:-.4% 5%;border:1.5px dashed #fff;border-radius:6%/3.8%;box-shadow:0 0 0 1px #0007,inset 0 0 0 1px #0007;pointer-events:none}
+.pager{justify-content:center}.pager button{background:var(--surface-card)}.pager button[aria-pressed=true]{background:var(--selected)}
+#pg{padding:0 6px;font-weight:700}
+
+/* Panelen: 4px ertussen, buitenhoeken rond */
+.side{display:grid;gap:16px}
+.group{display:grid;gap:4px}
+.card{display:grid;gap:14px;padding:22px 24px 24px;border-radius:var(--radius-sm);background:var(--surface-card)}
+.group>.card:first-child,.group>[hidden]:first-child+.card{border-top-left-radius:var(--radius-xl);border-top-right-radius:var(--radius-xl)}
+.group>.card:last-child{border-bottom-left-radius:var(--radius-xl);border-bottom-right-radius:var(--radius-xl)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.field{display:flex;flex-direction:column;justify-content:space-between;padding:10px 16px;border-radius:var(--radius-md);background:var(--surface-page);font-size:14px;font-weight:600;color:var(--text-secondary);transition:border-radius .35s var(--ease-spring)}
+.field:focus-within{border-radius:24px;box-shadow:inset 0 0 0 3px var(--text-accent)}
+.field input{width:100%;height:32px;padding:0;border:0;background:none;color:var(--text-primary);font-size:19px;font-weight:800;outline:0}
+input[type=range]{accent-color:var(--text-accent)}
+input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--text-accent);flex:none}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+.hint{color:var(--text-secondary);font-size:14px}
+#msg{min-height:22px;font-weight:700}.warn{color:var(--bad);font-weight:700}#name{overflow-wrap:anywhere}
+ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;color:var(--text-accent)}
+.card>button,.side>button{justify-self:start}
+.side>button{background:var(--surface-card)}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}.view{position:static}.top .row,.top button{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="top">
+<h1 aria-label="Print je eigen Yoto labels"><span aria-hidden="true">Print je eigen Yoto</span><span class="mid" aria-hidden="true"><i style="--w:50%">l</i><i style="--w:98%">a</i><i style="--w:122%">b</i><i style="--w:122%">e</i><i style="--w:98%">l</i><i style="--w:50%">s</i></span></h1>
+<div class="under"><p>Speciaal voor het A4-stickervel van Apostrophe Games: 9 stickers van 60 × 85 mm, op ware grootte.</p>
+<div class="row"><button id="add">Afbeeldingen kiezen</button><button id="pdf" disabled>Pdf downloaden</button><input id="file" type="file" accept="image/*" multiple hidden></div></div>
+</header>
 <main>
-<header><div><h1>Yoto labels printen</h1><p>9 stickers van 60 × 85 mm op A4, op ware grootte.</p></div>
-<div class="row"><button id="add">Afbeeldingen kiezen</button><button id="pdf" class="go" disabled>Pdf downloaden</button><input id="file" type="file" accept="image/*" multiple hidden></div></header>
 <section class="view" aria-label="Voorbeeld van het vel">
 <div class="sheet" id="sheet"></div>
 <div class="row pager"><button id="prev" aria-label="Vorig vel">‹</button><span id="pg" aria-live="polite"></span><button id="next" aria-label="Volgend vel">›</button><button id="skip" aria-pressed="false">Gebruikte stickers markeren</button></div>
 </section>
-<style>
-.side{display:grid;gap:16px}.card{background:var(--panel);border-radius:18px;padding:18px;display:grid;gap:14px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}.card label{font-weight:700;display:block}
-.chk{display:flex!important;gap:10px;align-items:center;min-height:44px}.hint{color:var(--soft);font-size:14px}
-#msg{min-height:24px;font-weight:700}.warn{color:var(--hot);font-weight:700}#name{overflow-wrap:anywhere}
-ol{margin:0;padding-left:22px}li+li{margin-top:6px}
-</style>
 <div class="side">
 <div class="row"><p id="msg" role="status">Sleep je jpg's op de pagina of kies ze hierboven.</p><button id="undo" hidden>Ongedaan maken</button></div>
+<div class="group">
 <section class="card" id="edit" hidden>
 <h2 id="name"></h2><p id="res" class="warn" hidden></p>
 <div class="row"><button id="cover">Vullen</button><button id="contain">Hele beeld</button><button id="rot">Draaien</button><button id="center">Midden</button></div>
-<label>Zoom<input id="zoom" type="range" min="1" max="3" step="0.01"></label>
-<div class="two"><label>Aantal<input id="count" type="number" min="1" max="99"></label><label>Randkleur<input id="col" type="color"></label></div>
+<label class="field">Zoom<input id="zoom" type="range" min="1" max="3" step="0.01"></label>
+<div class="two"><label class="field">Aantal<input id="count" type="number" min="1" max="99"></label><label class="field">Randkleur<input id="col" type="color"></label></div>
 <p class="hint">Sleep het beeld in het vel om te schuiven, of gebruik de pijltjestoetsen.</p>
 <div class="row"><button id="earlier">Naar voren</button><button id="later">Naar achteren</button><button id="del">Verwijderen</button></div>
 </section>
+<section class="card"><h2>Dit stickervel heb je nodig</h2>
+<p>De maten in deze app kloppen alleen voor de blanco speelkaartstickers van Apostrophe Games op <strong>A4</strong>: 3 × 3 stickers van 60 × 85 mm.</p>
+<p><a href="https://www.amazon.de/dp/B0FJZZ2B96" target="_blank" rel="noopener noreferrer">Bekijk het A4-stickervel op Amazon</a></p>
+<p class="hint">Let op: hetzelfde product bestaat ook op het Amerikaanse formaat US Letter. Dat past hier niet. Kijk voor je bestelt of er A4 bij staat.</p></section>
 <section class="card"><h2>Beeld en Yoto-kaart</h2>
 <p>De sticker is 60 mm breed, een Yoto-kaart 54 mm. Wat buiten de stippellijn valt, steekt over de kaart en snijd je na het plakken weg.</p>
 <div class="row"><button id="fLabel">Beeld op hele sticker</button><button id="fCard">Beeld op kaartmaat</button></div>
-<label class="chk"><input id="guide" type="checkbox">Stippellijn tonen in voorbeeld</label>
-<label class="chk"><input id="cut" type="checkbox">Snijlijn van de kaart meeprinten</label>
-<label>Uitloop rondom de sticker (mm)<input id="bleed" type="number" min="0" max="2.5" step="0.5"></label>
+<div><label class="chk"><input id="guide" type="checkbox">Stippellijn tonen in voorbeeld</label>
+<label class="chk"><input id="cut" type="checkbox">Snijlijn van de kaart meeprinten</label></div>
+<label class="field">Uitloop rondom de sticker (mm)<input id="bleed" type="number" min="0" max="2.5" step="0.5"></label>
 <p class="hint">1 mm uitloop voorkomt witte randjes als de printer iets verschuift.</p></section>
 <section class="card"><h2>Precies passend maken</h2>
 <ol><li>Download het testvel en print het op gewoon papier: A4, 100% of ware grootte, nooit passend maken.</li><li>Houd het samen met een stickervel tegen het licht.</li><li>Vul in wat afwijkt. De correctie geldt daarna voor elke pdf.</li></ol>
 <button id="test">Testvel downloaden</button>
-<div class="two"><label>Naar rechts (mm)<input id="ox" type="number" step="0.1" min="-10" max="10"></label><label>Naar beneden (mm)<input id="oy" type="number" step="0.1" min="-10" max="10"></label>
-<label>Lijn van 180 mm meet<input id="mx" type="number" step="0.1" min="170" max="190"></label><label>Lijn van 250 mm meet<input id="my" type="number" step="0.1" min="237" max="263"></label></div>
+<div class="two"><label class="field">Naar rechts (mm)<input id="ox" type="number" step="0.1" min="-10" max="10"></label><label class="field">Naar beneden (mm)<input id="oy" type="number" step="0.1" min="-10" max="10"></label>
+<label class="field">Lijn van 180 mm meet<input id="mx" type="number" step="0.1" min="170" max="190"></label><label class="field">Lijn van 250 mm meet<input id="my" type="number" step="0.1" min="237" max="263"></label></div>
 <p class="hint">Staat de print te ver naar links, vul dan een positief getal in. Vul de gemeten lijnen van je eerste testvel in; een volgend testvel hoort 180 en 250 mm te geven.</p>
 <button id="reset">Correctie wissen</button></section>
+</div>
 <button id="clear">Alle afbeeldingen wissen</button>
-<p class="hint">Je afbeeldingen blijven in deze browser en worden nergens naartoe gestuurd.</p>
+<p class="hint">Je afbeeldingen blijven in deze browser en worden nergens naartoe gestuurd. Deze pagina is niet verbonden aan Yoto of Apostrophe Games.</p>
 </div></main>
 <script>{
 const $=i=>document.getElementById(i),LW=60,LH=85,MX=10,MY=16,GAP=5,K=72/25.4,R=14;
@@ -101,7 +151,7 @@ function show(){const o=place();page=Math.min(page,pages()-1);$('sheet').textCon
   else{b.textContent=sk?'Gebruikt':'Leeg';b.setAttribute('aria-label',`Sticker ${i+1}: ${sk?'gebruikt':'leeg'}`);if(sk)b.classList.add('skip')}
   b.onclick=()=>{if(skipMode&&page==0){skip.has(i)?skip.delete(i):skip.size<8&&skip.add(i);save();show();$('sheet').children[i].focus()}else if(l){if(sel!=l.id){sel=l.id;mark();form()}}else if(!sk)$('file').click()};
   if(l)drag(b,l);$('sheet').append(b)}
- $('pg').textContent=`Vel ${page+1} van ${pages()}`;$('prev').disabled=!page;$('next').disabled=page>=pages()-1;$('pdf').disabled=!L.length;$('clear').hidden=!L.length;form()}
+ $('pg').textContent=`Vel ${page+1} van ${pages()}`;$('prev').disabled=!page;$('next').disabled=page>=pages()-1;$('pdf').disabled=!L.length;$('clear').hidden=!L.length;document.body.classList.toggle('has',L.length>0);form()}
 const mark=()=>document.querySelectorAll('.slot').forEach(b=>b.classList.toggle('sel',!!sel&&b.dataset.l==sel));
 const redraw=l=>{document.querySelectorAll(`.slot[data-l="${l.id}"] canvas`).forEach(c=>paint(c,l,0,6,S.cut));save()};
 function drag(b,l){b.onpointerdown=e=>{if(sel!=l.id||skipMode)return;b.setPointerCapture(e.pointerId);let x=e.clientX,y=e.clientY;const m=LW/b.offsetWidth;b.onpointermove=v=>{l.dx+=(v.clientX-x)*m;l.dy+=(v.clientY-y)*m;x=v.clientX;y=v.clientY;redraw(l)};b.onpointerup=b.onpointercancel=()=>b.onpointermove=null};
