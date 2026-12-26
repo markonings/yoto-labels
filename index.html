@@ -135,7 +135,9 @@ ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;co
 </div>
 <button id="clear">Alle afbeeldingen wissen</button>
 <p class="hint">Je afbeeldingen blijven in deze browser en worden nergens naartoe gestuurd. Welke Amazon-winkel vooraan staat, leidt de app af uit de tijdzone van je browser. Deze pagina is niet verbonden aan Yoto of Apostrophe Games.</p>
+<p class="hint"><a href="/cookies.html">Privacy en cookies</a></p><button id="cookieWijzig">Cookiekeuze wijzigen</button>
 </div></main>
+<script src="/meten.js" data-gtm="GTM-N4Q84LQH" data-ga="G-96XYCEPVFV" data-app="yoto" data-direct data-vraag="Mag ik met Google Analytics meten hoe deze app wordt gebruikt? Daarvoor worden cookies geplaatst. Je afbeeldingen blijven in je browser."></script>
 <script>{
 const $=i=>document.getElementById(i),K=72/25.4,R=14;
 // het stickervel in mm: papier, raster, sticker, rand en tussenruimte
@@ -221,7 +223,7 @@ async function shrink(f){const i=await load(f),k=Math.min(1,2000/Math.max(i.natu
 function edge(c){const t=document.createElement('canvas');t.width=t.height=16;const g=t.getContext('2d');g.drawImage(c,0,0,16,16);const d=g.getImageData(0,0,16,16).data,s=[0,0,0];let n=0;for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(!x||!y||x==15||y==15){n++;for(let k=0;k<3;k++)s[k]+=d[(y*16+x)*4+k]}return'#'+s.map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('')}
 const toBlob=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
 async function add(files){let bad=[],n=0;for(const f of files){say(`Laden: ${f.name}`);try{const c=await shrink(f),id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);L.push({id,name:f.name,img:c,blob:await toBlob(c,.95),count:1,rot:0,zoom:1,dx:0,dy:0,fit:'cover',col:edge(c)});sel=id;n++}catch{bad.push(f.name)}}
- if(n){page=pages()-1;save()}show();say(bad.length?`Niet te openen: ${bad.join(', ')}. Gebruik jpg of png.`:`${n} ${n==1?'afbeelding':'afbeeldingen'} toegevoegd.`)}
+ if(n){page=pages()-1;save();window.meet?.('afbeelding_toegevoegd',{aantal:n})}show();say(bad.length?`Niet te openen: ${bad.join(', ')}. Gebruik jpg of png.`:`${n} ${n==1?'afbeelding':'afbeeldingen'} toegevoegd.`)}
 $('add').onclick=()=>$('file').click();$('file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)add(f)};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)add([...e.dataTransfer.files])});
 // instellingen
@@ -252,7 +254,7 @@ async function sheetPdf(){const o=place(),imgs=[],ix=new Map,c=document.createEl
 function testPdf(){const t=(s,x,y,z=4)=>`BT /F ${z} Tf 1 0 0 -1 ${x} ${y} Tm (${s}) Tj ET\n`;let c='0.2 w 0 G\n';const X=PW/2,Y=PH/2,p=(...v)=>v.map(mm).join(' ');for(let i=0;i<N;i++){const[x,y]=slotXY(i);c+=`${x} ${y} ${LW} ${LH} re S\n`+t(String(i+1),x+3,y+7,5)}
  c+='0.85 0.1 0.2 RG 0.4 w '+`${p(X-90,40)} m ${p(X+90,40)} l S ${p(X-90,37)} m ${p(X-90,43)} l S ${p(X+90,37)} m ${p(X+90,43)} l S ${p(30,Y-125)} m ${p(30,Y+125)} l S ${p(27,Y-125)} m ${p(33,Y-125)} l S ${p(27,Y+125)} m ${p(33,Y+125)} l S\n`;
  return makePdf([c+t('Deze lijn: 180 mm',mm(X-21),38)+t('Deze lijn: 250 mm',33,mm(Y+1.5))+t('Testvel: print op 100%',mm(X-26),60)],[])}
-async function give(make,filename,b){b.disabled=true;say('Pdf maken…');try{const data=await make();if(window.claude?.use){dl=dl||await claude.use('downloads');if(!dl)throw{code:'unavailable'};await dl.save({filename,data})}else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}say(`Klaar. Print op ${V.papier} en kies 100% of ware grootte.`)}
+async function give(make,filename,b){b.disabled=true;say('Pdf maken…');try{const data=await make();if(window.claude?.use){dl=dl||await claude.use('downloads');if(!dl)throw{code:'unavailable'};await dl.save({filename,data})}else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}window.meet?.('pdf_gemaakt',{soort:b.id=='test'?'testvel':'labels'});say(`Klaar. Print op ${V.papier} en kies 100% of ware grootte.`)}
  catch(e){say(e.code=='declined'?'Download geannuleerd.':e.code=='rate_limited'?'Er staat al een downloadvraag open. Probeer het zo opnieuw.':'Downloaden lukt hier niet. Open deze pagina in een browser op je computer.')}b.disabled=!!teveel()}
 $('pdf').onclick=()=>give(sheetPdf,'yoto-labels.pdf',$('pdf'));$('test').onclick=()=>give(testPdf,'yoto-testvel.pdf',$('test'));
 if(window.claude?.use)claude.use('downloads').then(d=>dl=d).catch(()=>{});
