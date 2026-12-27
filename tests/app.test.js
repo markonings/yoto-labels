@@ -95,6 +95,9 @@ test('eerst het formaat kiezen, dan alleen vellen die daarop passen', async t =>
   assert.equal(await p.getAttribute('#pA4', 'aria-pressed'), 'true');
   assert.deepEqual(await tegels(p), ['3 × 3 staand', 'Blanco stickerpapier', '2 × 4 liggend', 'Ander vel']);
   assert.match(await p.textContent('[data-v=ag] small'), /^Apostrophe Games/);
+  assert.match(await p.textContent('[data-v=a8] small'), /^Bijvoorbeeld Avery\sL7165/);
+  assert.match(await p.textContent('[data-v=blanco] small'), /bijvoorbeeld Avery\s3478/);
+  assert.match(await p.textContent('[data-v=us6] small'), /^Bijvoorbeeld Avery\s5164/);
   await p.click('#pLetter');
   assert.deepEqual(await tegels(p), ['Blanco stickerpapier', '2 × 3 liggend', 'Ander vel']);
   assert.equal(await gekozen(p), 'blancoUS');
