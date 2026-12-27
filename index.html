@@ -100,6 +100,7 @@ ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;co
 </section>
 <div class="side">
 <div class="row"><p id="msg" role="status">Sleep je jpg's op de pagina of kies ze hierboven.</p><button id="undo" hidden>Ongedaan maken</button></div>
+<p id="opslag" class="warn" role="alert" hidden>Je vel kon niet worden bewaard in deze browser. Download je pdf voordat je deze pagina sluit.</p>
 <div class="group">
 <section class="card" id="edit" hidden>
 <h2 id="name"></h2><p id="res" class="warn" hidden></p>
@@ -149,8 +150,10 @@ const WINKEL={nl:['Nederland','amazon.nl'],be:['België','amazon.com.be'],de:['D
 // ligt het niet in je eigen land, dan de eerste winkel uit dit rijtje
 const BUREN={nl:'de be fr uk us',be:'nl de fr uk us',de:'nl be fr uk us',fr:'be de nl uk us',uk:'de fr be nl us',us:'uk de be fr nl'};
 // land uit de tijdzone, anders uit de taal van de browser; er gaat niets naar buiten
-const LAND=(()=>{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'',k={'Europe/Amsterdam':'nl','Europe/Brussels':'be','Europe/Paris':'fr','Europe/London':'uk','Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de','Europe/Zurich':'de'}[z];
- if(k)return k;if(z.startsWith('America/'))return'us';const g=(navigator.language||'').split('-').pop().toLowerCase();return{gb:'uk',at:'de',ch:'de'}[g]||(WINKEL[g]?g:'nl')})();
+const LAND=(()=>{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'',k={'Europe/Amsterdam':'nl','Europe/Brussels':'be','Europe/Paris':'fr','Europe/London':'uk','Europe/Dublin':'uk','Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de','Europe/Zurich':'de'}[z];
+ if(k)return k;if(z.startsWith('America/'))return'us';const g=(navigator.language||'').split('-').pop().toLowerCase(),t={gb:'uk',at:'de',ch:'de'}[g]||(WINKEL[g]?g:'');
+ // een Engelstalige browser in Europa zegt niets over Amerika; amazon.de levert in de meeste EU-landen
+ return z.startsWith('Europe/')?(t&&t!='us'?t:'de'):t||'nl'})();
 // bekende vellen; koop = [product, productnummer per land]
 const VELLEN={
 ag:{naam:'Apostrophe Games A4',...AG,uitleg:'Blanco speelkaartstickers, 3 × 3 stickers van 60 × 85 mm. Hier is de app voor gemaakt.',koop:[['Apostrophe Games A4',{de:'B0FJZZ2B96',be:'B0G5BLQSZW',fr:'B0G5BLQSZW',us:'B0CZ7LPVKM'}]],let:'Kijk voor je bestelt of er A4 bij staat. Dezelfde stickers bestaan ook op US Letter, en dat past niet.'},
@@ -159,9 +162,10 @@ us6:{naam:'Avery US Letter, 6 stickers',beeld:'card',papier:'US Letter',cols:2,r
 blanco:{naam:'Blanco stickerpapier A4',papier:'A4',cols:3,rows:3,lw:54,lh:85.6,left:18,top:14.1,gx:6,gy:6,snij:true,uitleg:'Eén grote sticker zonder voorgesneden vakken. De app print 9 labels op kaartmaat, met snijlijn. Je knipt alles zelf uit.',koop:[['Avery Zweckform 3478 voor inkjet en laser',{nl:'B000122BGS',de:'B000122BGS',uk:'B000122BGS'}]],let:'Verschuift je printer iets, dan maakt dat hier niet uit.'}};
 let PW,PH,LW,LH,N,CW,CH,V;const mm=v=>+v.toFixed(3),nl=v=>String(+v.toFixed(1)).replace('.',',');
 const slotXY=i=>[mm(V.left+i%V.cols*(LW+V.gx)),mm(V.top+(i/V.cols|0)*(LH+V.gy))];
-let L=[],skip=new Set,page=0,sel=null,skipMode=false,gone=null,dl=null,S={frame:'label',guide:true,cut:false,bleed:1,ox:0,oy:0,mx:180,my:250,vel:'ag',eigen:{...AG}};
+// SKIP: gebruikte stickers per vel; skip hoort bij het gekozen vel
+let L=[],SKIP={},skip,page=0,sel=null,skipMode=false,gone=null,dl=null,S={frame:'label',guide:true,cut:false,bleed:1,ox:0,oy:0,mx:180,my:250,vel:'ag',eigen:{...AG}};
 try{Object.assign(S,JSON.parse(localStorage.yoto||'{}'))}catch{}
-function setVel(){if(S.vel!='eigen'&&!VELLEN[S.vel])S.vel='ag';V=S.vel=='eigen'?S.eigen:VELLEN[S.vel];[PW,PH]=PAPIER[V.papier];LW=V.lw;LH=V.lh;N=V.cols*V.rows;[CW,CH]=LW>LH?[85.6,54]:[54,85.6];
+function setVel(){if(S.vel!='eigen'&&!VELLEN[S.vel])S.vel='ag';V=S.vel=='eigen'?S.eigen:VELLEN[S.vel];[PW,PH]=PAPIER[V.papier];LW=V.lw;LH=V.lh;N=V.cols*V.rows;skip=SKIP[S.vel]??=new Set;[CW,CH]=LW>LH?[85.6,54]:[54,85.6];
  for(const i of skip)if(i>=N)skip.delete(i);if(skip.size>=N)skip.clear()}
 // uitloop mag de sticker ernaast niet raken
 const uitloop=()=>Math.min(S.bleed,V.cols>1?V.gx/2:9,V.rows>1?V.gy/2:9);
@@ -172,7 +176,14 @@ const hoek=l=>l.rot+(LW>LH?90:0),snij=()=>S.cut||!!V.snij;
 const saveS=()=>{try{localStorage.yoto=JSON.stringify(S)}catch{}};
 // opslag van afbeeldingen in deze browser
 const db=new Promise(r=>{try{const q=indexedDB.open('yoto-labels',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
-let timer;const save=()=>{clearTimeout(timer);timer=setTimeout(async()=>{const d=await db;if(d)try{d.transaction('s','readwrite').objectStore('s').put({L:L.map(({img,...m})=>m),skip:[...skip]},'all')}catch{}},300)};
+// pas opslaan als het vorige vel is teruggelezen (klaar), anders overschrijft een leeg vel het bewaarde vel
+// kapot: bewaarde afbeeldingen die nu niet geladen konden worden; die blijven bewaard
+let timer,klaar=false,vuil=false,leesfout=false,kapot=[];
+const bewaard=ok=>$('opslag').hidden=ok||!L.length;
+const save=()=>{if(!klaar){vuil=true;if(leesfout)bewaard(false);return}clearTimeout(timer);timer=setTimeout(async()=>{const d=await db;if(!d)return bewaard(false);
+ try{const t=d.transaction('s','readwrite');t.oncomplete=()=>bewaard(true);t.onabort=()=>bewaard(false);
+  // skip (alleen het gekozen vel) blijft erbij voor een nog open tabblad met de vorige versie
+  t.objectStore('s').put({L:[...kapot,...L.map(({img,...m})=>m)],skip:[...skip],skips:Object.fromEntries(Object.entries(SKIP).map(([k,v])=>[k,[...v]]))},'all')}catch{bewaard(false)}},300)};
 const say=(t,u)=>{$('msg').textContent=t;$('undo').hidden=!u};
 function box(){const b=uitloop(),w=LW>LH?86:55,h=LW>LH?55:86;return S.frame=='card'?[(LW-w)/2,(LH-h)/2,w,h]:[-b,-b,LW+2*b,LH+2*b]}
 function geo(l){const[x,y,w,h]=box(),q=hoek(l)%180!=0,iw=q?l.img.height:l.img.width,ih=q?l.img.width:l.img.height,s=(l.fit=='contain'?Math.min:Math.max)(w/iw,h/ih)*l.zoom;
@@ -190,7 +201,7 @@ function show(){const o=place();page=Math.min(page,pages()-1);$('sheet').textCon
   else{b.textContent=sk?'Gebruikt':'Leeg';b.setAttribute('aria-label',`Sticker ${i+1}: ${sk?'gebruikt':'leeg'}`);if(sk)b.classList.add('skip')}
   b.onclick=()=>{if(skipMode&&page==0){skip.has(i)?skip.delete(i):skip.size<N-1&&skip.add(i);save();show();$('sheet').children[i].focus()}else if(l){if(sel!=l.id){sel=l.id;mark();form()}}else if(!sk)$('file').click()};
   if(l)drag(b,l);$('sheet').append(b)}
- $('pg').textContent=`Vel ${page+1} van ${pages()}`;$('prev').disabled=!page;$('next').disabled=page>=pages()-1;velForm();$('pdf').disabled=!L.length||!!teveel();$('clear').hidden=!L.length;document.body.classList.toggle('has',L.length>0);form()}
+ $('pg').textContent=`Vel ${page+1} van ${pages()}`;$('prev').disabled=!page;$('next').disabled=page>=pages()-1;velForm();$('pdf').disabled=!L.length||!!teveel();$('clear').hidden=!L.length&&!kapot.length;document.body.classList.toggle('has',L.length>0);form()}
 function koop([naam,nr]){const d=document.createElement('div'),[eerst,...rest]=[LAND,...BUREN[LAND].split(' ')].filter(k=>nr[k]),
  a=(k,tekst)=>{const e=document.createElement('a');e.href=`https://www.${WINKEL[k][1]}/dp/${nr[k]}`;e.target='_blank';e.rel='noopener noreferrer';e.textContent=tekst;return e};
  d.append(a(eerst,`${naam} op ${WINKEL[eerst][1]}`));
@@ -215,7 +226,7 @@ $('zoom').oninput=ed(l=>l.zoom=+$('zoom').value);$('col').oninput=ed(l=>l.col=$(
 $('count').onchange=()=>{const l=cur();l.count=Math.max(1,Math.min(99,Math.round(+$('count').value)||1));save();show()};
 const move=d=>()=>{const i=L.indexOf(cur());[L[i],L[i+d]]=[L[i+d],L[i]];save();show()};$('earlier').onclick=move(-1);$('later').onclick=move(1);
 $('del').onclick=()=>{gone=[...L];L=L.filter(l=>l.id!=sel);sel=null;save();show();say('Afbeelding verwijderd.',1)};
-$('clear').onclick=()=>{gone=[...L];L=[];sel=null;page=0;save();show();say('Alles gewist.',1)};
+$('clear').onclick=()=>{gone=[...L];L=[];kapot=[];sel=null;page=0;save();show();say('Alles gewist.',1)};
 $('undo').onclick=()=>{const now=new Set(gone.map(l=>l.id));L=[...gone,...L.filter(l=>!now.has(l.id))];gone=null;save();show();say('Teruggezet.')};
 $('prev').onclick=()=>{page--;show()};$('next').onclick=()=>{page++;show()};
 $('skip').onclick=()=>{skipMode=!skipMode;$('skip').setAttribute('aria-pressed',skipMode);if(skipMode){page=0;show();say('Tik op de stickers die al van het eerste vel af zijn.')}else say('')};
@@ -232,8 +243,8 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e
 for(const i of['guide','cut']){$(i).checked=S[i];$(i).onchange=()=>{S[i]=$(i).checked;saveS();show()}}
 const nums={bleed:[0,2.5,1],ox:[-10,10,0],oy:[-10,10,0],mx:[170,190,180],my:[237,263,250]};
 for(const i in nums){$(i).value=S[i];$(i).onchange=()=>{const[a,b,d]=nums[i],v=$(i).value===''?d:+$(i).value;S[i]=Math.max(a,Math.min(b,v));$(i).value=S[i];saveS();show()}}
-const vel=()=>{const lig=LW>LH;setVel();
- if(lig!=LW>LH)for(const l of new Set([...L,...gone||[]]))[l.dx,l.dy]=lig?[l.dy,-l.dx]:[-l.dy,l.dx];
+const kantel=(ls,lig)=>{if(lig!=LW>LH)for(const l of ls)[l.dx,l.dy]=lig?[l.dy,-l.dx]:[-l.dy,l.dx]};
+const vel=()=>{const lig=LW>LH;setVel();kantel(new Set([...L,...gone||[]]),lig);
  save();saveS();show()};
 for(const[v,n]of[...Object.entries(VELLEN).map(([k,x])=>[k,x.naam]),['eigen','Ander vel']]){const b=document.createElement('button');b.textContent=n;b.dataset.v=v;b.onclick=()=>{if(S.vel==v)return;S.vel=v;S.frame=VELLEN[v]?.beeld||'label';vel()};$('vellen').append(b)}
 $('pA4').onclick=()=>{S.eigen.papier='A4';vel()};$('pLetter').onclick=()=>{S.eigen.papier='US Letter';vel()};
@@ -261,5 +272,11 @@ async function give(make,filename,b){b.disabled=true;say('Pdf maken…');try{con
 $('pdf').onclick=()=>give(sheetPdf,'yoto-labels.pdf',$('pdf'));$('test').onclick=()=>give(testPdf,'yoto-testvel.pdf',$('test'));
 if(window.claude?.use)claude.use('downloads').then(d=>dl=d).catch(()=>{});
 setVel();show();
-db.then(d=>{if(!d)return;const q=d.transaction('s').objectStore('s').get('all');q.onsuccess=async()=>{const v=q.result;if(!v)return;const old=[];for(const m of v.L)try{old.push({...m,img:await shrink(m.blob)})}catch{}L=[...old,...L];v.skip.forEach(i=>skip.add(i));setVel();show();if(old.length)say('Je vorige vel staat weer klaar.')}});
+// vorig vel terugzetten; vel0 en lig0 zijn van voor een eventuele wissel tijdens het laden
+const vel0=S.vel,lig0=LW>LH,begin=()=>{klaar=true;if(vuil)save()};
+db.then(d=>{if(!d)return begin();const q=d.transaction('s').objectStore('s').get('all');q.onerror=()=>{leesfout=true;if(vuil)save()};q.onsuccess=async()=>{const v=q.result;if(!v)return begin();
+ const old=[];for(const m of v.L)try{old.push({...m,img:await shrink(m.blob)})}catch{kapot.push(m)}
+ kantel(old,lig0);L=[...old,...L];for(const[k,a]of Object.entries(v.skips||{[vel0]:v.skip}))for(const i of a)(SKIP[k]??=new Set).add(i);
+ setVel();show();begin();const n=kapot.length;
+ if(n)say(`${n} ${n==1?'afbeelding kon':'afbeeldingen konden'} niet worden geladen. Herlaad de pagina om het opnieuw te proberen.`);else if(old.length)say('Je vorige vel staat weer klaar.')}});
 }</script></body></html>

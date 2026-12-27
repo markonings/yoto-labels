@@ -2,7 +2,7 @@
 
 Zet jpg's op een A4-stickervel van Apostrophe Games (Poker, 3 x 3 stickers van 60 x 85 mm) en maakt een pdf op ware grootte.
 
-Online: https://markonings.github.io/yoto-labels/
+Online: https://marcogamers.nl/yoto-labels/
 
 - **Installatie:** geen. Open `index.html` in een browser of gebruik de online versie. De lettertypen staan in `fonts/` (SIL OFL).
 - **Stijl:** marcogamers-design, bron in `claude-setup`.
@@ -14,6 +14,7 @@ Online: https://markonings.github.io/yoto-labels/
 - **Privacy:** afbeeldingen blijven in je eigen browser (IndexedDB) en worden niet geüpload.
 - **Metingen:** na akkoord, via `/meten.js` uit `markonings.github.io`: `afbeelding_toegevoegd` (aantal) en `pdf_gemaakt`. Nooit bestandsnamen of beelden.
 - **Icoon:** `icon.svg` is de bron; de png's zijn voor het beginscherm (`apple-touch-icon.png` voor iPhone, `icon-*.png` via het manifest voor Android).
+- **Tests:** `npm install`, `npx playwright install chromium`, `npm test`. Controleert bewaren, stickervellen, winkelkeuze en de maten in de pdf. Draait ook op GitHub bij elke push. De app zelf heeft dit niet nodig.
 - **Geheimen:** geen.
 
 Niet verbonden aan Yoto of Apostrophe Games.
