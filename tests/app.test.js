@@ -84,6 +84,75 @@ test('past het eigen vel niet, dan staan de instellingen na herladen open met de
   assert.equal(await p.isVisible('#past'), true);
 });
 
+test('stickervellen staan op formaat, met blanco papier direct na Apostrophe Games', async t => {
+  const p = await open(t);
+  assert.deepEqual(await p.$$eval('#vellen button', a => a.map(b => b.textContent)), ['Apostrophe Games A4', 'Werkt altijd: blanco stickerpapier', '8 per A4, 99,1 × 67,7 mm', '6 per US Letter, 101,6 × 84,7 mm', 'Ander vel']);
+});
+
+const maten = async (p, m) => { await kies(p, 'eigen'); for (const k in m) await vul(p, k, m[k]); };
+const eigen = p => p.evaluate(() => { const e = JSON.parse(localStorage.yoto).eigen; return [e.gx, e.gy]; });
+
+test('ander vel: de app rekent de tussenruimte uit', async t => {
+  const p = await open(t);
+  await maten(p, { cols: 2, rows: 4, lw: 99.1, lh: 67.7, left: 4.65, top: 13.1 });
+  assert.equal(await p.isVisible('#gx'), false);
+  assert.deepEqual(await eigen(p), [2.5, 0]);
+  assert.match(await p.textContent('#tussen'), /2,5 mm breed en 0 mm hoog/);
+});
+
+test('ander vel: de tussenruimte zelf invullen gaat voor', async t => {
+  const p = await open(t);
+  await maten(p, {});
+  await p.check('#zelf');
+  assert.equal(await p.inputValue('#gx'), '5');
+  await vul(p, 'gx', 3); await vul(p, 'left', 12);
+  assert.deepEqual(await eigen(p), [3, 5]);
+  await p.uncheck('#zelf');
+  assert.deepEqual(await eigen(p), [3, 5]);
+  await vul(p, 'left', 10);
+  assert.deepEqual(await eigen(p), [5, 5]);
+});
+
+test('ander vel: niet symmetrisch, dan vraagt de app om de tussenruimte', async t => {
+  const p = await open(t);
+  await maten(p, { lw: 65 });
+  assert.match(await p.textContent('#tussen'), /niet symmetrisch/);
+});
+
+test('ander vel: het verschil tussen A4 en US Letter staat erbij', async t => {
+  const p = await open(t);
+  await maten(p, {});
+  assert.equal(await p.textContent('#pA4'), 'A4 (210 × 297 mm)');
+  assert.equal(await p.textContent('#pLetter'), 'US Letter (215,9 × 279,4 mm)');
+  assert.match(await p.textContent('#verschil'), /6 mm breder en 18 mm korter/);
+});
+
+test('ander vel: de tussenruimte volgt het gekozen papier', async t => {
+  const p = await open(t);
+  await maten(p, { cols: 2, rows: 3, lw: 101.6, lh: 80, left: 4, top: 12.7 });
+  await p.click('#pLetter');
+  assert.deepEqual(await eigen(p), [4.7, 7]);
+});
+
+test('ander vel: verkeerd papier gekozen, dan noemt de app het papier dat wel past', async t => {
+  const p = await open(t);
+  await maten(p, {});
+  await p.click('#pLetter');
+  assert.match(await p.textContent('#tussen'), /Op A4 klopt het wel/);
+  await p.check('#zelf'); await vul(p, 'gy', 5);
+  assert.match(await p.textContent('#past'), /Op A4 past het wel/);
+  await p.click('#pA4');
+  assert.equal(await p.isVisible('#past'), false);
+});
+
+test('eerder ingevulde tussenruimte uit de vorige versie blijft staan', async t => {
+  const p = await open(t);
+  await p.evaluate(() => { localStorage.yoto = JSON.stringify({ vel: 'eigen', eigen: { papier: 'A4', cols: 3, rows: 3, lw: 60, lh: 85, left: 8, top: 16, gx: 4, gy: 5 } }); });
+  await p.reload(); await instellingen(p);
+  assert.equal(await p.isChecked('#zelf'), true);
+  assert.equal(await p.inputValue('#gx'), '4');
+});
+
 test('ander vel kiezen tijdens het laden wist de bewaarde afbeeldingen niet', async t => {
   const p = await open(t, { init: TRAAG });
   await voegToe(p, 2); await wachtBewaard(p, 2);

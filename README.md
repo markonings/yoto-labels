@@ -6,7 +6,7 @@ Online: https://marcogamers.nl/yoto-labels/
 
 - **Installatie:** geen. Open `index.html` in een browser of gebruik de online versie. De lettertypen staan in `fonts/` (SIL OFL).
 - **Stijl:** marcogamers-design, bron in `claude-setup`.
-- **Stickervel:** gemaakt voor [Apostrophe Games, A4](https://www.amazon.com/dp/B0CZ7LPVKM). Ook in te stellen: Avery J8165/L7165 (A4), Avery 8164/5164 (US Letter), blanco A4-stickerpapier en een eigen vel.
+- **Stickervel:** gemaakt voor [Apostrophe Games, A4](https://www.amazon.com/dp/B0CZ7LPVKM). Ook in te stellen: blanco A4-stickerpapier, 8 per A4 (zoals Avery J8165/L7165), 6 per US Letter (zoals Avery 8164/5164) en een eigen vel. Bij een eigen vel rekent de app de tussenruimte uit, uitgaande van een symmetrisch vel; zelf invullen kan ook.
 - **Amazon-links:** per land een eigen productnummer in `VELLEN`; de tijdzone van de browser bepaalt welke winkel vooraan staat. Neem een nummer niet over naar een ander land zonder te kijken: B0CZ7LPVKM is in Australië US Letter en in het VK een stickervel voor indexkaarten. Op Amazon.nl vonden we alleen de US Letter-versie (december 2026).
 - **Vel toevoegen:** een regel in `VELLEN` in het script. Maten van Avery komen van labelstudio.io en getlabelmerge.com (december 2026), niet van Avery zelf.
 - **Vel van Apostrophe Games:** marge 10 mm links/rechts, 16 mm boven/onder, tussenruimte 5 mm (`AG` bovenaan het script).
