@@ -25,7 +25,9 @@ async function open(t, { locale = 'nl-NL', timezoneId = 'Europe/Amsterdam', init
   const ctx = await browser.newContext({ locale, timezoneId, acceptDownloads: true });
   t.after(() => ctx.close());
   const p = await ctx.newPage(), fouten = [];
+  p.setDefaultTimeout(5000);
   p.on('pageerror', e => fouten.push(e.message));
+  p.on('console', m => { if (/Geen vertaling/.test(m.text())) fouten.push(m.text()); });
   t.after(() => assert.deepEqual(fouten, [], 'geen JavaScript-fouten'));
   if (init) await p.addInitScript(init);
   await p.goto(url);
@@ -38,7 +40,7 @@ async function voegToe(p, n = 1) {
     return c.toDataURL('image/jpeg').split(',')[1];
   });
   await p.setInputFiles('#file', Array.from({ length: n }, (_, i) => ({ name: `${i}.jpg`, mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') })));
-  await p.waitForFunction(() => /toegevoegd/.test(document.getElementById('msg').textContent));
+  await p.waitForFunction(() => /toegevoegd|added/.test(document.getElementById('msg').textContent));
 }
 const instellingen = async p => { if (!await p.isVisible('#instel')) await p.click('#inst'); };
 const kies = async (p, vel) => { await instellingen(p);
@@ -333,4 +335,142 @@ test('printercorrectie schaalt rond het midden en schuift op', async t => {
   assert.ok(Math.abs(a / K - 180 / 178) < 1e-4);
   assert.ok(Math.abs((a * 105 + e) / K - 107) < .01, 'midden 2 mm naar rechts');
   assert.ok(Math.abs((d * 148.5 + f) / K - 145.5) < .01, 'midden 3 mm naar beneden');
+});
+
+// --- talen ---
+const taal = (p, t) => p.click(`#taal [data-taal=${t}]`);
+
+test('de taal volgt de browser en is te wisselen; de keuze blijft bewaard', async t => {
+  const p = await open(t);
+  assert.equal(await p.textContent('#add'), 'Afbeeldingen kiezen');
+  await voegToe(p);
+  await taal(p, 'en');
+  assert.equal(await p.textContent('#add'), 'Choose images');
+  assert.equal(await p.textContent('#msg'), '1 image added.');
+  assert.equal(await p.getAttribute('html', 'lang'), 'en');
+  assert.equal(await p.getAttribute('#taal [data-taal=en]', 'aria-pressed'), 'true');
+  await p.reload();
+  assert.equal(await p.textContent('#add'), 'Choose images');
+  await taal(p, 'nl');
+  assert.equal(await p.textContent('#add'), 'Afbeeldingen kiezen');
+  assert.equal(await p.title(), 'Yoto labels printen');
+});
+
+test('in het Engels blijft er nergens Nederlands staan', async t => {
+  const p = await open(t, { locale: 'en-GB', timezoneId: 'Europe/London' });
+  const check = async waar => {
+    const tekst = await p.evaluate(() => document.title + ' ' + document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join(' '));
+    assert.equal(tekst.replace(/\bEN\b/g, '').match(/.{0,30}\b(het|een|je|vel|niet|van|op|en|voor|maar|kies|beeld|ander|leeg|gebruikt|breed|hoog|de|is niet|tekst)\b.{0,30}/i)?.[0], undefined, waar);
+  };
+  await check('begin'); await instellingen(p);
+  for (const v of ['ag', 'blanco', 'a8', 'eigen', 'blancoUS', 'us6']) { await kies(p, v); await check(v); }
+  assert.match(await p.textContent('[data-v=a8] small'), /99\.1\s×\s67\.7/);
+  await kies(p, 'eigen'); await vul(p, 'lw', 65); await check('scheef'); await vul(p, 'lw', 200); await check('past niet');
+  await p.check('#zelf'); await vul(p, 'lw', 60); await vul(p, 'gy', 13); await check('zelf');
+  await kies(p, 'ag'); await voegToe(p); await p.fill('#txt', 'Hello'); await check('label');
+  await pdf(p, '#pdf'); await p.waitForSelector('#geprint', { state: 'visible' }); await check('geprint');
+  assert.match(await pdf(p, '#test'), /This line: 180 mm/);
+  await p.click('#skip'); await check('markeren'); await p.click('.slot >> nth=5'); await check('gemarkeerd');
+  await p.click('#del'); await check('verwijderd'); await p.click('#undo'); await check('terug');
+  await p.click('#clear'); await check('gewist'); await p.click('#reset'); await check('correctie');
+});
+
+// --- geprint ---
+test('na het printen: stickers gebruikt en vel leeg, met ongedaan maken', async t => {
+  const p = await open(t);
+  await p.click('#skip'); await p.click('.slot >> nth=1'); await p.click('#skip');
+  await voegToe(p); await vul(p, 'count', 3);
+  assert.equal(await p.isVisible('#geprint'), false);
+  await pdf(p, '#pdf'); await p.click('#jaGeprint');
+  assert.equal(await vakken(p), 'SSSS-----');
+  assert.equal(await p.isVisible('#geprint'), false);
+  await wachtBewaard(p, 0);
+  await p.click('#undo');
+  assert.equal(await vakken(p), 'XSXX-----');
+});
+
+test('na het printen van meer vellen telt alleen het laatste vel', async t => {
+  const p = await open(t);
+  await voegToe(p); await vul(p, 'count', 11);
+  await pdf(p, '#pdf'); await p.click('#jaGeprint');
+  assert.equal(await vakken(p), 'SS-------');
+});
+
+test('de vraag of je hebt geprint komt niet als er niets te markeren valt', async t => {
+  const p = await open(t), klaar = () => p.waitForFunction(() => /^Klaar/.test(document.getElementById('msg').textContent));
+  await voegToe(p); await vul(p, 'count', 9);
+  await pdf(p, '#pdf'); await klaar();
+  assert.equal(await p.isVisible('#geprint'), false, 'vol vel');
+  await vul(p, 'count', 2); await kies(p, 'blanco');
+  await pdf(p, '#pdf'); await klaar();
+  assert.equal(await p.isVisible('#geprint'), false, 'blanco papier');
+});
+
+test('de vraag of je hebt geprint verdwijnt bij Niet nu en als het vel verandert', async t => {
+  const p = await open(t);
+  await voegToe(p);
+  await pdf(p, '#pdf'); await p.click('#neeGeprint');
+  assert.equal(await p.isVisible('#geprint'), false);
+  assert.equal(await vakken(p), 'X--------');
+  await pdf(p, '#pdf'); await p.waitForSelector('#geprint', { state: 'visible' });
+  await vul(p, 'count', 2);
+  assert.equal(await p.isVisible('#geprint'), false);
+});
+
+// --- tekst op het label ---
+// kleur op een plek van het eerste label, x en y van 0 tot 1
+const kleur = (p, x, y) => p.$eval('.slot canvas', (c, [x, y]) => [...c.getContext('2d').getImageData(Math.floor(x * (c.width - 1)), Math.floor(y * (c.height - 1)), 1, 1).data].slice(0, 3).map(v => v > 128 ? 1 : 0).join(''), [x, y]);
+
+test('tekst op het label: balk onder, boven of in het midden, en bewaard', async t => {
+  const p = await open(t);
+  await voegToe(p);
+  assert.equal(await p.isVisible('#tekst'), false);
+  await p.fill('#txt', 'Slaapliedjes');
+  assert.deepEqual([await kleur(p, .02, .98), await kleur(p, .02, .02)], ['111', '100']);
+  await p.click('#tBoven');
+  assert.deepEqual([await kleur(p, .02, .98), await kleur(p, .02, .02)], ['100', '111']);
+  await p.click('#tMidden');
+  assert.deepEqual([await kleur(p, .02, .98), await kleur(p, .02, .5)], ['100', '111']);
+  await p.waitForTimeout(700); await p.reload(); await teruggezet(p);
+  assert.equal(await kleur(p, .02, .5), '111');
+  await p.click('.slot'); assert.equal(await p.inputValue('#txt'), 'Slaapliedjes');
+  await p.uncheck('#tbalk');
+  assert.equal(await kleur(p, .02, .5), '100');
+  assert.equal(await p.isVisible('#tkl'), false);
+});
+
+test('lange tekst krimpt tot die binnen de kaart past', async t => {
+  const p = await open(t);
+  await voegToe(p); await p.fill('#txt', 'Hottentottententententoonstellingsterrein en nog veel meer woorden erbij voor de lol'); await p.fill('#tmaat', '14');
+  const inkt = await p.$eval('.slot canvas', c => {
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let min = c.width, max = 0, top = c.height;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const i = (y * c.width + x) * 4; if (d[i] < 90) { min = Math.min(min, x); max = Math.max(max, x); top = Math.min(top, y); } }
+    return [min / c.width * 60, max / c.width * 60, top / c.height * 85];
+  });
+  assert.ok(inkt[0] > 5 && inkt[1] < 55, `tekst loopt van ${inkt[0]} tot ${inkt[1]} mm`);
+  assert.ok(inkt[2] > 40, 'niet hoger dan een half label');
+});
+
+test('op een liggende sticker draait de tekst mee met de kaart', async t => {
+  const p = await open(t);
+  await kies(p, 'a8'); await voegToe(p); await p.fill('#txt', 'Hoi');
+  assert.equal(await kleur(p, .02, .5), '111', 'onderkant van de kaart ligt links');
+  assert.notEqual(await kleur(p, .8, .5), '111');
+});
+
+// --- plakken ---
+const plak = (p, soort, doel = 'body') => p.evaluate(async ([soort, doel]) => {
+  const c = document.createElement('canvas'); c.width = c.height = 50; c.getContext('2d').fillRect(0, 0, 50, 50);
+  const d = new DataTransfer();
+  if (soort !== 'tekst') d.items.add(new File([await new Promise(r => c.toBlob(r))], 'image.png', { type: 'image/png' }));
+  if (soort !== 'beeld') d.setData('text/plain', 'hallo');
+  document.querySelector(doel).dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }));
+}, [soort, doel]);
+
+test('een afbeelding plakken voegt een label toe, tekst plakken niet', async t => {
+  const p = await open(t);
+  await plak(p, 'tekst'); await plak(p, 'beeld');
+  await p.waitForFunction(() => /1 afbeelding toegevoegd/.test(document.getElementById('msg').textContent));
+  await plak(p, 'beide', '#txt'); await p.waitForTimeout(300);
+  assert.equal(await vakken(p), 'X--------');
 });

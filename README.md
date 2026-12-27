@@ -10,8 +10,10 @@ Online: https://marcogamers.nl/yoto-labels/
 - **Vel toevoegen:** een regel in `VELLEN` in het script. Maten van Avery komen van labelstudio.io en getlabelmerge.com (december 2026), niet van Avery zelf.
 - **Vel van Apostrophe Games:** marge 10 mm links/rechts, 16 mm boven/onder, tussenruimte 5 mm (`AG` bovenaan het script).
 - **Printen:** 100% / ware grootte. Print eerst het testvel op gewoon papier en vul de afwijking in.
+- **Talen:** Nederlands en Engels. De browsertaal bepaalt de start, de knop bovenin wisselt. Vertalingen staan in `EN` in het script, met de Nederlandse tekst als sleutel. Verander je een Nederlandse tekst, pas dan ook de sleutel aan; de tests melden een ontbrekende vertaling.
+- **Na het printen:** de app kan de gebruikte stickers van het laatste vel markeren en het vel leegmaken. Niet bij een vol vel of blanco papier.
 - **Privacy:** afbeeldingen blijven in je eigen browser (IndexedDB) en worden niet geüpload.
-- **Metingen:** na akkoord, via `/meten.js` uit `markonings.github.io`: `afbeelding_toegevoegd` (aantal) en `pdf_gemaakt`. Nooit bestandsnamen of beelden.
+- **Metingen:** na akkoord, via `/meten.js` uit `markonings.github.io`: `afbeelding_toegevoegd` (aantal) en `pdf_gemaakt`. Nooit bestandsnamen, beelden of de tekst op een label.
 - **Icoon:** `icon.svg` is de bron; de png's zijn voor het beginscherm (`apple-touch-icon.png` voor iPhone, `icon-*.png` via het manifest voor Android).
 - **Tests:** `npm install`, `npx playwright install chromium`, `npm test`. Controleert bewaren, stickervellen, winkelkeuze en de maten in de pdf. Draait ook op GitHub bij elke push. De app zelf heeft dit niet nodig.
 - **Geheimen:** geen.
