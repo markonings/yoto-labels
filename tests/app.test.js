@@ -40,7 +40,8 @@ async function voegToe(p, n = 1) {
   await p.setInputFiles('#file', Array.from({ length: n }, (_, i) => ({ name: `${i}.jpg`, mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') })));
   await p.waitForFunction(() => /toegevoegd/.test(document.getElementById('msg').textContent));
 }
-const kies = (p, vel) => p.click(`[data-v=${vel}]`);
+const instellingen = async p => { if (!await p.isVisible('#instel')) await p.click('#inst'); };
+const kies = async (p, vel) => { await instellingen(p); await p.click(`[data-v=${vel}]`); };
 const vakken = p => p.$$eval('.slot', a => a.map(e => e.dataset.l ? 'X' : e.classList.contains('skip') ? 'S' : '-').join(''));
 const bewaard = p => p.evaluate(() => new Promise(r => {
   const q = indexedDB.open('yoto-labels', 1);
@@ -62,6 +63,26 @@ const TRAAG = () => {
   const echt = HTMLImageElement.prototype.decode;
   HTMLImageElement.prototype.decode = async function () { if (sessionStorage.traag) await new Promise(r => setTimeout(r, 1200)); return echt.call(this); };
 };
+
+test('instellingen staan achter een knop en zijn standaard dicht', async t => {
+  const p = await open(t), koppen = ['Welk stickervel heb je?', 'Beeld en Yoto-kaart', 'Precies passend maken'];
+  const zichtbaar = async () => { const u = []; for (const k of koppen) u.push(await p.getByRole('heading', { name: k }).isVisible()); return u; };
+  const knop = p.getByRole('button', { name: 'Instellingen', exact: true });
+  assert.deepEqual(await zichtbaar(), [false, false, false]);
+  assert.equal(await knop.getAttribute('aria-expanded'), 'false');
+  await knop.click();
+  assert.deepEqual(await zichtbaar(), [true, true, true]);
+  assert.equal(await knop.getAttribute('aria-expanded'), 'true');
+  await knop.click();
+  assert.deepEqual(await zichtbaar(), [false, false, false]);
+});
+
+test('past het eigen vel niet, dan staan de instellingen na herladen open met de reden', async t => {
+  const p = await open(t);
+  await kies(p, 'eigen'); await vul(p, 'lw', 200);
+  await p.reload();
+  assert.equal(await p.isVisible('#past'), true);
+});
 
 test('ander vel kiezen tijdens het laden wist de bewaarde afbeeldingen niet', async t => {
   const p = await open(t, { init: TRAAG });
@@ -187,6 +208,7 @@ for (const [vel, papier, eerste, laatste] of [
 
 test('printercorrectie schaalt rond het midden en schuift op', async t => {
   const p = await open(t);
+  await instellingen(p);
   await vul(p, 'mx', 178); await vul(p, 'ox', 2); await vul(p, 'oy', 3);
   const [a, d, e, f] = (await pdf(p, '#test')).match(/(\S+) 0 0 (\S+) (\S+) (\S+) cm/).slice(1).map(Number);
   assert.ok(Math.abs(a / K - 180 / 178) < 1e-4);

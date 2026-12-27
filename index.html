@@ -69,7 +69,8 @@ main{max-width:1280px;margin:auto;padding:24px 16px 48px;display:grid;grid-templ
 .side{display:grid;gap:16px}
 .group{display:grid;gap:4px}
 .card{display:grid;gap:14px;padding:22px 24px 24px;border-radius:var(--radius-sm);background:var(--surface-card)}
-.group>.card:first-child,.group>[hidden]:first-child+.card{border-top-left-radius:var(--radius-xl);border-top-right-radius:var(--radius-xl)}
+.side>.card{border-radius:var(--radius-xl)}
+.group>.card:first-child{border-top-left-radius:var(--radius-xl);border-top-right-radius:var(--radius-xl)}
 .group>.card:last-child{border-bottom-left-radius:var(--radius-xl);border-bottom-right-radius:var(--radius-xl)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 .field{display:flex;flex-direction:column;justify-content:space-between;padding:10px 16px;border-radius:var(--radius-md);background:var(--surface-page);font-size:14px;font-weight:600;color:var(--text-secondary);transition:border-radius .35s var(--ease-spring)}
@@ -85,6 +86,10 @@ input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--text-acc
 ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;color:var(--text-accent)}
 .card>button,.side>button{justify-self:start}
 .side>button{background:var(--surface-card)}
+#inst{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 24px;border-radius:var(--radius-pill);background:var(--selected);color:var(--selected-text);font-size:18px}
+#inst:hover{border-radius:18px}
+#inst::after{content:"";flex:none;width:10px;height:10px;margin-top:-5px;border:solid;border-width:0 3px 3px 0;transform:rotate(45deg)}
+#inst[aria-expanded=true]::after{margin-top:5px;transform:rotate(225deg)}
 @media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}.view{position:static}.top .row,.top button{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -101,7 +106,6 @@ ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;co
 <div class="side">
 <div class="row"><p id="msg" role="status">Sleep je jpg's op de pagina of kies ze hierboven.</p><button id="undo" hidden>Ongedaan maken</button></div>
 <p id="opslag" class="warn" role="alert" hidden>Je vel kon niet worden bewaard in deze browser. Download je pdf voordat je deze pagina sluit.</p>
-<div class="group">
 <section class="card" id="edit" hidden>
 <h2 id="name"></h2><p id="res" class="warn" hidden></p>
 <div class="row"><button id="cover">Vullen</button><button id="contain">Hele beeld</button><button id="rot">Draaien</button><button id="center">Midden</button></div>
@@ -110,6 +114,8 @@ ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;co
 <p class="hint">Sleep het beeld in het vel om te schuiven, of gebruik de pijltjestoetsen.</p>
 <div class="row"><button id="earlier">Naar voren</button><button id="later">Naar achteren</button><button id="del">Verwijderen</button></div>
 </section>
+<button id="inst" aria-expanded="false" aria-controls="instel">Instellingen</button>
+<div class="group" id="instel" hidden>
 <section class="card"><h2>Welk stickervel heb je?</h2>
 <div class="row" id="vellen"></div>
 <div id="info"><p id="uitleg"></p><div id="koop"></div><p class="hint" id="let"></p></div>
@@ -239,7 +245,9 @@ async function add(files){let bad=[],n=0;for(const f of files){say(`Laden: ${f.n
  if(n){page=pages()-1;save();window.meet?.('afbeelding_toegevoegd',{aantal:n})}show();say(bad.length?`Niet te openen: ${bad.join(', ')}. Gebruik jpg of png.`:`${n} ${n==1?'afbeelding':'afbeeldingen'} toegevoegd.`)}
 $('add').onclick=()=>$('file').click();$('file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)add(f)};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)add([...e.dataTransfer.files])});
-// instellingen
+// instellingen: standaard dicht, behalve als het eigen vel niet past en downloaden daardoor niet kan
+const instel=open=>{$('instel').hidden=!open;$('inst').setAttribute('aria-expanded',open)};
+$('inst').onclick=()=>instel($('instel').hidden);
 for(const i of['guide','cut']){$(i).checked=S[i];$(i).onchange=()=>{S[i]=$(i).checked;saveS();show()}}
 const nums={bleed:[0,2.5,1],ox:[-10,10,0],oy:[-10,10,0],mx:[170,190,180],my:[237,263,250]};
 for(const i in nums){$(i).value=S[i];$(i).onchange=()=>{const[a,b,d]=nums[i],v=$(i).value===''?d:+$(i).value;S[i]=Math.max(a,Math.min(b,v));$(i).value=S[i];saveS();show()}}
@@ -271,7 +279,7 @@ async function give(make,filename,b){b.disabled=true;say('Pdf maken…');try{con
  catch(e){say(e.code=='declined'?'Download geannuleerd.':e.code=='rate_limited'?'Er staat al een downloadvraag open. Probeer het zo opnieuw.':'Downloaden lukt hier niet. Open deze pagina in een browser op je computer.')}b.disabled=!!teveel()}
 $('pdf').onclick=()=>give(sheetPdf,'yoto-labels.pdf',$('pdf'));$('test').onclick=()=>give(testPdf,'yoto-testvel.pdf',$('test'));
 if(window.claude?.use)claude.use('downloads').then(d=>dl=d).catch(()=>{});
-setVel();show();
+setVel();show();if(teveel())instel(true);
 // vorig vel terugzetten; vel0 en lig0 zijn van voor een eventuele wissel tijdens het laden
 const vel0=S.vel,lig0=LW>LH,begin=()=>{klaar=true;if(vuil)save()};
 db.then(d=>{if(!d)return begin();const q=d.transaction('s').objectStore('s').get('all');q.onerror=()=>{leesfout=true;if(vuil)save()};q.onsuccess=async()=>{const v=q.result;if(!v)return begin();
