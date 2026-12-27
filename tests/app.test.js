@@ -375,6 +375,17 @@ test('in het Engels blijft er nergens Nederlands staan', async t => {
   await p.click('#clear'); await check('gewist'); await p.click('#reset'); await check('correctie');
 });
 
+test('de privacylink gaat naar de pagina in de gekozen taal, ook in de cookievraag', async t => {
+  // nagebootste cookievraag van /meten.js, die voor het script in de pagina komt
+  const p = await open(t, { init: () => new MutationObserver((_, o) => { if (document.querySelector('main')) { o.disconnect(); document.body.insertAdjacentHTML('afterbegin', '<section id="cookies"><a href="/cookies.html">Lees meer</a></section>'); } }).observe(document, { childList: true, subtree: true }) });
+  const links = () => p.$$eval('a[href*=cookies]', a => a.map(e => e.getAttribute('href') + ' ' + e.textContent));
+  assert.deepEqual(await links(), ['/cookies.html Lees meer', '/cookies.html Privacy en cookies']);
+  await taal(p, 'en');
+  assert.deepEqual(await links(), ['/cookies-en.html Read more', '/cookies-en.html Privacy and cookies']);
+  await taal(p, 'nl');
+  assert.deepEqual(await links(), ['/cookies.html Lees meer', '/cookies.html Privacy en cookies']);
+});
+
 // --- geprint ---
 test('na het printen: stickers gebruikt en vel leeg, met ongedaan maken', async t => {
   const p = await open(t);

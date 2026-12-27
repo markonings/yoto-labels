@@ -251,11 +251,11 @@ const EN={
 "Correctie wissen":"Clear correction",
 "Alle afbeeldingen wissen":"Clear all images",
 "Je afbeeldingen blijven in deze browser en worden nergens naartoe gestuurd. Deze pagina is niet verbonden aan Yoto of Apostrophe Games.":"Your images stay in this browser and are not sent anywhere. This page is not affiliated with Yoto or Apostrophe Games.",
-"Privacy en cookies":"Privacy and cookies (in Dutch)",
+"Privacy en cookies":"Privacy and cookies",
 "Cookiekeuze wijzigen":"Change cookie choice",
 "Mag ik met Google Analytics meten hoe deze app wordt gebruikt? Daarvoor worden cookies geplaatst. Je afbeeldingen blijven in je browser.":"May I use Google Analytics to measure how this app is used? This places cookies. Your images stay in your browser.",
 "Cookiekeuze":"Cookie choice",
-"Lees meer":"Read more (in Dutch)",
+"Lees meer":"Read more",
 "Weigeren":"Decline",
 "Akkoord":"Accept",
 "3 × 3 staand":"3 × 3 portrait",
@@ -337,7 +337,7 @@ if(S.taal!='nl'&&S.taal!='en')S.taal=/^nl/i.test(navigator.language)?'nl':'en';
 const VAST=[],woord=x=>/[a-z]{2}/i.test(x);
 {const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)if(woord(n.data)&&!n.parentElement.closest('script,style,#taal,#msg')){const[,a,k,z]=n.data.match(/^(\s*)([^]*?)(\s*)$/);VAST.push(()=>n.data=a+T(k)+z)}
  for(const e of document.querySelectorAll('[aria-label]'))if(!e.closest('#taal')){const k=e.getAttribute('aria-label');VAST.push(()=>e.setAttribute('aria-label',T(k)))}}
-function vertaal(){document.documentElement.lang=S.taal;document.title=T('Yoto labels printen');VAST.forEach(f=>f());for(const b of $('taal').children)b.setAttribute('aria-pressed',b.dataset.taal==S.taal)}
+function vertaal(){document.documentElement.lang=S.taal;document.title=T('Yoto labels printen');VAST.forEach(f=>f());for(const a of document.querySelectorAll('a[href^="/cookies"]'))a.setAttribute('href',S.taal=='en'?'/cookies-en.html':'/cookies.html');for(const b of $('taal').children)b.setAttribute('aria-pressed',b.dataset.taal==S.taal)}
 for(const b of $('taal').children)b.onclick=()=>{S.taal=b.dataset.taal;saveS();vertaal();show();$('msg').textContent=zeg()};
 // tussenruimte op een symmetrisch vel: links en rechts evenveel rand, boven en onder ook
 const gat=e=>{const[w,h]=PAPIER[e.papier],f=(p,rand,n,maat)=>n>1?mm((p-2*rand-n*maat)/(n-1)):0;return[f(w,e.left,e.cols,e.lw),f(h,e.top,e.rows,e.lh)]};
