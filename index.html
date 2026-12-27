@@ -78,7 +78,18 @@ main{max-width:1280px;margin:auto;padding:24px 16px 48px;display:grid;grid-templ
 .field input{width:100%;height:32px;padding:0;border:0;background:none;color:var(--text-primary);font-size:19px;font-weight:800;outline:0}
 input[type=range]{accent-color:var(--text-accent)}
 input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--text-accent);flex:none}
-#koop{display:grid;gap:14px}#koop .hint{margin-top:4px;line-height:1.7}
+/* Velkeuze: tekening op schaal uit dezelfde maten als de pdf */
+#formaat button{padding-inline:6px}
+@media(max-width:380px){#formaat{grid-template-columns:1fr}}
+#vellen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#vellen button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 10px;text-align:center;line-height:1.25}
+#vellen .breed{grid-column:1/-1;flex-direction:row;justify-content:center;gap:20px;text-align:left}
+#vellen button[aria-pressed=true]{border-radius:22px}
+#vellen svg{flex:none;height:112px;width:auto;overflow:visible}
+#vellen b,#vellen small{display:block}#vellen small{margin-top:2px;font-size:14px;font-weight:500}
+#vellen .pa{fill:#fff;stroke:var(--mg-ink);stroke-width:1.5}.st{fill:var(--mg-blue);stroke:#fff;stroke-width:4}
+#vellen .kn .st{fill:var(--mg-lilac-2);stroke:var(--mg-blue);stroke-width:2.5;stroke-dasharray:7 5}
+#vellen text{fill:var(--mg-blue);font:900 150px var(--font-display);text-anchor:middle}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
 #info,#eigen{display:grid;gap:14px}
 .hint{color:var(--text-secondary);font-size:14px}
@@ -118,11 +129,11 @@ ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;co
 <button id="inst" aria-expanded="false" aria-controls="instel">Instellingen</button>
 <div class="group" id="instel" hidden>
 <section class="card"><h2>Welk stickervel heb je?</h2>
-<div class="row" id="vellen"></div>
-<div id="info"><p id="uitleg"></p><div id="koop"></div><p class="hint" id="let"></p></div>
-<div id="eigen" hidden><p>Neem de maten over van de verpakking of meet je vel op.</p>
-<div class="row" role="group" aria-label="Papierformaat"><button id="pA4">A4 (210 × 297 mm)</button><button id="pLetter">US Letter (215,9 × 279,4 mm)</button></div>
-<p class="hint" id="verschil">US Letter is 6 mm breder en 18 mm korter dan A4. In Europa is het meestal A4, uit Amerika meestal US Letter. Kijk op de verpakking of meet je vel na, en leg hetzelfde formaat in je printer. Staan de maten in inches: 1 inch is 25,4 mm.</p>
+<div class="two" id="formaat" role="group" aria-label="Papierformaat"><button id="pA4">A4 (210 × 297 mm)</button><button id="pLetter">US Letter (215,9 × 279,4 mm)</button></div>
+<p class="hint" id="verschil">In Europa is het bijna altijd A4. US Letter is 6 mm breder en 18 mm korter. Leg hetzelfde formaat in je printer.</p>
+<div id="vellen"></div>
+<div id="info"><p id="uitleg"></p><p class="hint" id="let"></p></div>
+<div id="eigen" hidden><p>Neem de maten over van de verpakking of meet je vel op. Staan ze in inches: 1 inch is 25,4 mm.</p>
 <div class="two"><label class="field">Stickers naast elkaar<input id="cols" type="number" min="1" max="10" step="1"></label><label class="field">Stickers onder elkaar<input id="rows" type="number" min="1" max="20" step="1"></label>
 <label class="field">Breedte sticker (mm)<input id="lw" type="number" min="10" max="216" step="0.1"></label><label class="field">Hoogte sticker (mm)<input id="lh" type="number" min="10" max="297" step="0.1"></label>
 <label class="field">Rand links (mm)<input id="left" type="number" min="0" max="150" step="0.1"></label><label class="field">Rand boven (mm)<input id="top" type="number" min="0" max="150" step="0.1"></label></div>
@@ -147,7 +158,7 @@ ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;co
 <button id="reset">Correctie wissen</button></section>
 </div>
 <button id="clear">Alle afbeeldingen wissen</button>
-<p class="hint">Je afbeeldingen blijven in deze browser en worden nergens naartoe gestuurd. Welke Amazon-winkel vooraan staat, leidt de app af uit de tijdzone van je browser. Deze pagina is niet verbonden aan Yoto of Apostrophe Games.</p>
+<p class="hint">Je afbeeldingen blijven in deze browser en worden nergens naartoe gestuurd. Deze pagina is niet verbonden aan Yoto of Apostrophe Games.</p>
 <p class="hint"><a href="/cookies.html">Privacy en cookies</a></p><button id="cookieWijzig">Cookiekeuze wijzigen</button>
 </div></main>
 <script src="/meten.js" data-gtm="GTM-N4Q84LQH" data-ga="G-96XYCEPVFV" data-app="yoto" data-direct data-vraag="Mag ik met Google Analytics meten hoe deze app wordt gebruikt? Daarvoor worden cookies geplaatst. Je afbeeldingen blijven in je browser."></script>
@@ -155,21 +166,13 @@ ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;co
 const $=i=>document.getElementById(i),K=72/25.4,R=14;
 // het stickervel in mm: papier, raster, sticker, rand en tussenruimte
 const PAPIER={A4:[210,297],'US Letter':[215.9,279.4]},AG={papier:'A4',cols:3,rows:3,lw:60,lh:85,left:10,top:16,gx:5,gy:5};
-// Amazon per land. Alleen productnummers waarvan vaststaat dat het daar het goede vel is: hetzelfde nummer kan elders een ander product zijn.
-const WINKEL={nl:['Nederland','amazon.nl'],be:['België','amazon.com.be'],de:['Duitsland','amazon.de'],fr:['Frankrijk','amazon.fr'],uk:['Verenigd Koninkrijk','amazon.co.uk'],us:['Verenigde Staten','amazon.com']};
-// ligt het niet in je eigen land, dan de eerste winkel uit dit rijtje
-const BUREN={nl:'de be fr uk us',be:'nl de fr uk us',de:'nl be fr uk us',fr:'be de nl uk us',uk:'de fr be nl us',us:'uk de be fr nl'};
-// land uit de tijdzone, anders uit de taal van de browser; er gaat niets naar buiten
-const LAND=(()=>{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'',k={'Europe/Amsterdam':'nl','Europe/Brussels':'be','Europe/Paris':'fr','Europe/London':'uk','Europe/Dublin':'uk','Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de','Europe/Zurich':'de'}[z];
- if(k)return k;if(z.startsWith('America/'))return'us';const g=(navigator.language||'').split('-').pop().toLowerCase(),t={gb:'uk',at:'de',ch:'de'}[g]||(WINKEL[g]?g:'');
- // een Engelstalige browser in Europa zegt niets over Amerika; amazon.de levert in de meeste EU-landen
- return z.startsWith('Europe/')?(t&&t!='us'?t:'de'):t||'nl'})();
-// bekende vellen; koop = [product, productnummer per land]
+// bekende vellen, per papierformaat in de volgorde van de tegels
 const VELLEN={
-ag:{naam:'Apostrophe Games A4',...AG,uitleg:'Blanco speelkaartstickers, 3 × 3 stickers van 60 × 85 mm. Hier is de app voor gemaakt.',koop:[['Apostrophe Games A4',{de:'B0FJZZ2B96',be:'B0G5BLQSZW',fr:'B0G5BLQSZW',us:'B0CZ7LPVKM'}]],let:'Kijk voor je bestelt of er A4 bij staat. Dezelfde stickers bestaan ook op US Letter, en dat past niet.'},
-blanco:{naam:'Werkt altijd: blanco stickerpapier',papier:'A4',cols:3,rows:3,lw:54,lh:85.6,left:18,top:14.1,gx:6,gy:6,snij:true,uitleg:'A4-stickerpapier van elk merk, zonder voorgesneden vakken. De app print 9 labels op kaartmaat, met snijlijn. Je knipt alles zelf uit.',koop:[['Avery Zweckform 3478 voor inkjet en laser',{nl:'B000122BGS',de:'B000122BGS',uk:'B000122BGS'}]],let:'Verschuift je printer iets, dan maakt dat hier niet uit.'},
-a8:{naam:'8 per A4, 99,1 × 67,7 mm',beeld:'card',papier:'A4',cols:2,rows:4,lw:99.1,lh:67.7,left:4.7,top:13.1,gx:2.5,gy:0,uitleg:'Verzendetiketten, liggend. Zoals Avery L7165 en J8165; andere merken gebruiken vaak dezelfde indeling. Kijk of aantal en maat op de verpakking kloppen. Je knipt rondom een rand weg.',koop:[['Avery J8165 voor inkjet',{de:'B000I5ZJQC',uk:'B000I5ZJQC',be:'B002BB42RS',fr:'B002BB42RS'}],['Avery L7165 voor laser',{nl:'B07MFBKR1V',de:'B004DW5RJA',uk:'B004DW5RJA',be:'B004DW5RJA',fr:'B004DW5RJA'}]],let:'Kies de uitvoering die bij je printer hoort. Het beeld staat een kwartslag gedraaid op het vel.'},
-us6:{naam:'6 per US Letter, 101,6 × 84,7 mm',beeld:'card',papier:'US Letter',cols:2,rows:3,lw:101.6,lh:84.67,left:3.97,top:12.7,gx:4.76,gy:0,uitleg:'Verzendetiketten van 4 × 3⅓ inch, liggend. Zoals Avery 5164 en 8164; andere merken gebruiken vaak dezelfde indeling. Kijk of aantal en maat op de verpakking kloppen. Je knipt rondom een rand weg.',koop:[['Avery 8164 voor inkjet',{us:'B000093L1K'}],['Avery 5164 voor laser',{us:'B00006HX4B'}]],let:'Alleen als je op Amerikaans papier print. Het beeld staat een kwartslag gedraaid op het vel.'}};
+ag:{naam:'3 × 3 staand',kort:'Apostrophe Games, 60 × 85 mm',...AG,uitleg:'Blanco speelkaartstickers, 3 × 3 stickers van 60 × 85 mm. Hier is de app voor gemaakt.',let:'Kijk voor je bestelt of er A4 bij staat. Dezelfde stickers bestaan ook op US Letter, en dat past niet.'},
+blanco:{naam:'Blanco stickerpapier',kort:'Werkt altijd, zelf knippen',papier:'A4',cols:3,rows:3,lw:54,lh:85.6,left:18,top:14.1,gx:6,gy:6,snij:true,uitleg:'A4-stickerpapier van elk merk, zonder voorgesneden vakken. De app print 9 labels op kaartmaat, met snijlijn. Je knipt alles zelf uit.',let:'Verschuift je printer iets, dan maakt dat hier niet uit.'},
+a8:{naam:'2 × 4 liggend',kort:'8 etiketten, 99,1 × 67,7 mm',beeld:'card',papier:'A4',cols:2,rows:4,lw:99.1,lh:67.7,left:4.7,top:13.1,gx:2.5,gy:0,uitleg:'Verzendetiketten, liggend. Zoals Avery L7165 en J8165; andere merken gebruiken vaak dezelfde indeling. Kijk of aantal en maat op de verpakking kloppen. Je knipt rondom een rand weg.',let:'Kies de uitvoering die bij je printer hoort. Het beeld staat een kwartslag gedraaid op het vel.'},
+blancoUS:{naam:'Blanco stickerpapier',kort:'Werkt altijd, zelf knippen',papier:'US Letter',cols:3,rows:3,lw:54,lh:85.6,left:20.95,top:7.3,gx:6,gy:4,snij:true,uitleg:'US Letter-stickerpapier van elk merk, zonder voorgesneden vakken. De app print 9 labels op kaartmaat, met snijlijn. Je knipt alles zelf uit.',let:'Verschuift je printer iets, dan maakt dat hier niet uit.'},
+us6:{naam:'2 × 3 liggend',kort:'6 etiketten, 101,6 × 84,7 mm',beeld:'card',papier:'US Letter',cols:2,rows:3,lw:101.6,lh:84.67,left:3.97,top:12.7,gx:4.76,gy:0,uitleg:'Verzendetiketten van 4 × 3⅓ inch, liggend. Zoals Avery 5164 en 8164; andere merken gebruiken vaak dezelfde indeling. Kijk of aantal en maat op de verpakking kloppen. Je knipt rondom een rand weg.',let:'Alleen als je op Amerikaans papier print. Het beeld staat een kwartslag gedraaid op het vel.'}};
 let PW,PH,LW,LH,N,CW,CH,V;const mm=v=>+v.toFixed(3),nl=v=>String(+v.toFixed(1)).replace('.',',');
 const slotXY=i=>[mm(V.left+i%V.cols*(LW+V.gx)),mm(V.top+(i/V.cols|0)*(LH+V.gy))];
 // SKIP: gebruikte stickers per vel; skip hoort bij het gekozen vel
@@ -183,6 +186,9 @@ const anders=woord=>{if(V!=S.eigen)return'';const e={...V,papier:V.papier=='A4'?
  return(e.zelf?e.left+e.cols*e.lw+(e.cols-1)*e.gx<=w+.05&&e.top+e.rows*e.lh+(e.rows-1)*e.gy<=h+.05:!scheef(e))?` Op ${e.papier} ${woord} het wel.`:''};
 // maten uit de vorige versie van de app: een afwijkende tussenruimte is met de hand ingevuld
 S.eigen.zelf??=gat(S.eigen).some((v,i)=>Math.abs(v-[S.eigen.gx,S.eigen.gy][i])>.05);
+// beginmaten van een ander vel, tot je zelf iets invult
+const START={A4:AG,'US Letter':{...AG,papier:'US Letter',top:7}},ingevuld=()=>S.eigen.zelf||['cols','rows','lw','lh','left','top'].some(k=>S.eigen[k]!=START[S.eigen.papier][k]);
+const eigenPapier=p=>{S.eigen=ingevuld()?{...S.eigen,papier:p}:{...START[p],zelf:false};for(const i of['cols','rows','lw','lh','left','top'])$(i).value=S.eigen[i]};
 function setVel(){if(S.vel!='eigen'&&!VELLEN[S.vel])S.vel='ag';V=S.vel=='eigen'?S.eigen:VELLEN[S.vel];[PW,PH]=PAPIER[V.papier];if(V==S.eigen&&!V.zelf)[V.gx,V.gy]=gat(V).map(v=>Math.max(0,v));LW=V.lw;LH=V.lh;N=V.cols*V.rows;skip=SKIP[S.vel]??=new Set;[CW,CH]=LW>LH?[85.6,54]:[54,85.6];
  for(const i of skip)if(i>=N)skip.delete(i);if(skip.size>=N)skip.clear()}
 // uitloop mag de sticker ernaast niet raken
@@ -220,12 +226,13 @@ function show(){const o=place();page=Math.min(page,pages()-1);$('sheet').textCon
   b.onclick=()=>{if(skipMode&&page==0){skip.has(i)?skip.delete(i):skip.size<N-1&&skip.add(i);save();show();$('sheet').children[i].focus()}else if(l){if(sel!=l.id){sel=l.id;mark();form()}}else if(!sk)$('file').click()};
   if(l)drag(b,l);$('sheet').append(b)}
  $('pg').textContent=`Vel ${page+1} van ${pages()}`;$('prev').disabled=!page;$('next').disabled=page>=pages()-1;velForm();$('pdf').disabled=!L.length||!!teveel();$('clear').hidden=!L.length&&!kapot.length;document.body.classList.toggle('has',L.length>0);form()}
-function koop([naam,nr]){const d=document.createElement('div'),[eerst,...rest]=[LAND,...BUREN[LAND].split(' ')].filter(k=>nr[k]),
- a=(k,tekst)=>{const e=document.createElement('a');e.href=`https://www.${WINKEL[k][1]}/dp/${nr[k]}`;e.target='_blank';e.rel='noopener noreferrer';e.textContent=tekst;return e};
- d.append(a(eerst,`${naam} op ${WINKEL[eerst][1]}`));
- if(rest.length){const p=document.createElement('p');p.className='hint';p.append('Ook in: ');rest.forEach((k,i)=>p.append(i?', ':'',a(k,WINKEL[k][0])));d.append(p)}return d}
-function velForm(){const e=S.vel=='eigen',f=teveel();for(const b of $('vellen').children)b.setAttribute('aria-pressed',b.dataset.v==S.vel);$('info').hidden=e;$('cut').checked=snij();$('cut').disabled=!!V.snij;
- if(!e){$('uitleg').textContent=V.uitleg;$('let').textContent=V.let;$('koop').replaceChildren(...V.koop.map(koop))}
+// klein vel op schaal; zonder ingevulde maten een vraagteken
+const svg=(n,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);return e};
+function teken(v,leeg){const[w,h]=PAPIER[v.papier],e=svg('svg',{viewBox:`0 0 ${w} ${h}`,'aria-hidden':true,class:v.snij?'kn':''});e.append(svg('rect',{class:'pa',width:w,height:h,rx:4}));
+ if(leeg){const t=svg('text',{x:w/2,y:h/2+52});t.textContent='?';e.append(t)}
+ else for(let i=0;i<v.cols*v.rows;i++)e.append(svg('rect',{class:'st',x:mm(v.left+i%v.cols*(v.lw+v.gx)),y:mm(v.top+(i/v.cols|0)*(v.lh+v.gy)),width:v.lw,height:v.lh,rx:4}));return e}
+function velForm(){document.querySelector('[data-v=eigen] svg').replaceWith(teken(S.eigen,S.eigen.papier!=V.papier||S.vel!='eigen'&&!ingevuld()));const e=S.vel=='eigen',f=teveel();for(const b of $('vellen').children){b.setAttribute('aria-pressed',b.dataset.v==S.vel);b.hidden=b.dataset.v!='eigen'&&VELLEN[b.dataset.v].papier!=V.papier}$('info').hidden=e;$('cut').checked=snij();$('cut').disabled=!!V.snij;
+ if(!e){$('uitleg').textContent=V.uitleg;$('let').textContent=V.let;}
  $('eigen').hidden=!e;$('zelf').checked=!!S.eigen.zelf;$('gaten').hidden=!S.eigen.zelf;$('tussen').hidden=!!S.eigen.zelf;$('tussen').classList.toggle('warn',scheef(S.eigen));for(const i of['gx','gy'])$(i).value=S.eigen[i];
  $('tussen').textContent=scheef(S.eigen)?'Met deze maten is het vel niet symmetrisch.'+anders('klopt')+' Meet nog eens na, of vul de ruimte tussen de stickers zelf in.':`Ruimte tussen de stickers: ${nl(S.eigen.gx)} mm breed en ${nl(S.eigen.gy)} mm hoog. Dat rekent de app uit, met links en rechts evenveel rand en boven en onder ook.`;
  $('pA4').setAttribute('aria-pressed',V.papier=='A4');$('pLetter').setAttribute('aria-pressed',V.papier!='A4');$('past').hidden=!f;$('past').textContent=f&&f+anders('past');$('test').disabled=!!f;$('fmt').textContent=V.papier;
@@ -267,8 +274,13 @@ for(const i in nums){$(i).value=S[i];$(i).onchange=()=>{const[a,b,d]=nums[i],v=$
 const kantel=(ls,lig)=>{if(lig!=LW>LH)for(const l of ls)[l.dx,l.dy]=lig?[l.dy,-l.dx]:[-l.dy,l.dx]};
 const vel=()=>{const lig=LW>LH;setVel();kantel(new Set([...L,...gone||[]]),lig);
  save();saveS();show()};
-for(const[v,n]of[...Object.entries(VELLEN).map(([k,x])=>[k,x.naam]),['eigen','Ander vel']]){const b=document.createElement('button');b.textContent=n;b.dataset.v=v;b.onclick=()=>{if(S.vel==v)return;S.vel=v;S.frame=VELLEN[v]?.beeld||'label';vel()};$('vellen').append(b)}
-$('pA4').onclick=()=>{S.eigen.papier='A4';vel()};$('pLetter').onclick=()=>{S.eigen.papier='US Letter';vel()};
+const kiesVel=v=>{if(v=='eigen'&&S.eigen.papier!=V.papier)eigenPapier(V.papier);S.vel=v;S.frame=VELLEN[v]?.beeld||'label';vel()};
+// ander papierformaat: het vel dat je daar het laatst had, anders het eerste; een ander vel blijft een ander vel
+const laatst={};
+function formaat(p){if(p==V.papier)return;if(S.vel=='eigen'){eigenPapier(p);return vel()}
+ laatst[V.papier]=S.vel;kiesVel(laatst[p]||Object.keys(VELLEN).find(k=>VELLEN[k].papier==p))}
+for(const[v,x]of[...Object.entries(VELLEN),['eigen',{...S.eigen,naam:'Ander vel',kort:'Vul je eigen maten in'}]]){const b=document.createElement('button'),t=document.createElement('span'),n=document.createElement('b'),k=document.createElement('small');n.textContent=x.naam;k.textContent=x.kort;t.append(n,' ',k);b.append(teken(x),t);b.dataset.v=v;b.classList.toggle('breed',v=='blancoUS');b.onclick=()=>{if(S.vel!=v)kiesVel(v)};$('vellen').append(b)}
+$('pA4').onclick=()=>formaat('A4');$('pLetter').onclick=()=>formaat('US Letter');
 $('zelf').onchange=()=>{S.eigen.zelf=$('zelf').checked;vel()};
 for(const i of['cols','rows','lw','lh','left','top','gx','gy']){const f=$(i);f.value=S.eigen[i];f.onchange=()=>{const v=f.value===''?AG[i]:Math.max(+f.min,Math.min(+f.max,+f.value));S.eigen[i]=+f.step==1?Math.round(v):v;f.value=S.eigen[i];vel()}}
 $('reset').onclick=()=>{for(const i of['ox','oy','mx','my'])$(i).value=S[i]=nums[i][2];saveS();say('Correctie gewist.')};

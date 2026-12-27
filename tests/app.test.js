@@ -41,7 +41,9 @@ async function voegToe(p, n = 1) {
   await p.waitForFunction(() => /toegevoegd/.test(document.getElementById('msg').textContent));
 }
 const instellingen = async p => { if (!await p.isVisible('#instel')) await p.click('#inst'); };
-const kies = async (p, vel) => { await instellingen(p); await p.click(`[data-v=${vel}]`); };
+const kies = async (p, vel) => { await instellingen(p);
+  if (!await p.isVisible(`[data-v=${vel}]`)) await p.click(await p.getAttribute('#pA4', 'aria-pressed') === 'true' ? '#pLetter' : '#pA4');
+  await p.click(`[data-v=${vel}]`); };
 const vakken = p => p.$$eval('.slot', a => a.map(e => e.dataset.l ? 'X' : e.classList.contains('skip') ? 'S' : '-').join(''));
 const bewaard = p => p.evaluate(() => new Promise(r => {
   const q = indexedDB.open('yoto-labels', 1);
@@ -84,9 +86,61 @@ test('past het eigen vel niet, dan staan de instellingen na herladen open met de
   assert.equal(await p.isVisible('#past'), true);
 });
 
-test('stickervellen staan op formaat, met blanco papier direct na Apostrophe Games', async t => {
+const tegels = p => p.$$eval('#vellen button', a => a.filter(b => b.offsetWidth).map(b => b.querySelector('b').textContent));
+const gekozen = p => p.getAttribute('#vellen [aria-pressed=true]', 'data-v');
+
+test('eerst het formaat kiezen, dan alleen vellen die daarop passen', async t => {
   const p = await open(t);
-  assert.deepEqual(await p.$$eval('#vellen button', a => a.map(b => b.textContent)), ['Apostrophe Games A4', 'Werkt altijd: blanco stickerpapier', '8 per A4, 99,1 × 67,7 mm', '6 per US Letter, 101,6 × 84,7 mm', 'Ander vel']);
+  await instellingen(p);
+  assert.equal(await p.getAttribute('#pA4', 'aria-pressed'), 'true');
+  assert.deepEqual(await tegels(p), ['3 × 3 staand', 'Blanco stickerpapier', '2 × 4 liggend', 'Ander vel']);
+  assert.match(await p.textContent('[data-v=ag] small'), /^Apostrophe Games/);
+  await p.click('#pLetter');
+  assert.deepEqual(await tegels(p), ['Blanco stickerpapier', '2 × 3 liggend', 'Ander vel']);
+  assert.equal(await gekozen(p), 'blancoUS');
+});
+
+test('terug naar een formaat kiest het vel dat je daar had', async t => {
+  const p = await open(t);
+  await kies(p, 'a8'); await p.click('#pLetter'); await kies(p, 'us6'); await p.click('#pA4');
+  assert.equal(await gekozen(p), 'a8');
+  await p.click('#pLetter');
+  assert.equal(await gekozen(p), 'us6');
+  await p.reload(); await instellingen(p);
+  assert.equal(await p.getAttribute('#pLetter', 'aria-pressed'), 'true');
+  assert.equal(await gekozen(p), 'us6');
+});
+
+test('ander vel op US Letter begint met maten die passen', async t => {
+  const p = await open(t);
+  await instellingen(p); await p.click('#pLetter'); await kies(p, 'eigen');
+  assert.equal(await p.getAttribute('#pLetter', 'aria-pressed'), 'true');
+  assert.doesNotMatch(await p.textContent('#tussen'), /niet symmetrisch/);
+});
+
+test('geen links naar winkels', async t => {
+  const p = await open(t);
+  assert.doesNotMatch(await p.content(), /amazon/i);
+});
+
+test('elk stickervel is een knop met een tekening op schaal', async t => {
+  const p = await open(t);
+  await instellingen(p);
+  const tekening = v => p.$eval(`[data-v=${v}] svg`, e => ({ vel: e.getAttribute('viewBox'), n: e.querySelectorAll('.st').length, een: ['x', 'y', 'width', 'height'].map(k => +e.querySelector('.st')?.getAttribute(k)) }));
+  assert.deepEqual(await tekening('ag'), { vel: '0 0 210 297', n: 9, een: [10, 16, 60, 85] });
+  assert.deepEqual(await tekening('blanco'), { vel: '0 0 210 297', n: 9, een: [18, 14.1, 54, 85.6] });
+  assert.deepEqual(await tekening('a8'), { vel: '0 0 210 297', n: 8, een: [4.7, 13.1, 99.1, 67.7] });
+  assert.deepEqual(await tekening('blancoUS'), { vel: '0 0 215.9 279.4', n: 9, een: [20.95, 7.3, 54, 85.6] });
+  assert.deepEqual(await tekening('us6'), { vel: '0 0 215.9 279.4', n: 6, een: [3.97, 12.7, 101.6, 84.67] });
+  assert.equal((await tekening('eigen')).n, 0, 'nog niets ingevuld: geen indeling die op Apostrophe lijkt');
+});
+
+test('de tekening van een ander vel volgt de ingevulde maten', async t => {
+  const p = await open(t);
+  await maten(p, { cols: 2, rows: 5, lw: 90, lh: 50 });
+  assert.equal(await p.locator('[data-v=eigen] .st').count(), 10);
+  await kies(p, 'ag');
+  assert.equal(await p.locator('[data-v=eigen] .st').count(), 10);
 });
 
 const maten = async (p, m) => { await kies(p, 'eigen'); for (const k in m) await vul(p, k, m[k]); };
@@ -122,8 +176,8 @@ test('ander vel: niet symmetrisch, dan vraagt de app om de tussenruimte', async 
 test('ander vel: het verschil tussen A4 en US Letter staat erbij', async t => {
   const p = await open(t);
   await maten(p, {});
-  assert.equal(await p.textContent('#pA4'), 'A4 (210 × 297 mm)');
-  assert.equal(await p.textContent('#pLetter'), 'US Letter (215,9 × 279,4 mm)');
+  assert.equal((await p.textContent('#pA4')).replace(/\s/g, ' '), 'A4 (210 × 297 mm)');
+  assert.equal((await p.textContent('#pLetter')).replace(/\s/g, ' '), 'US Letter (215,9 × 279,4 mm)');
   assert.match(await p.textContent('#verschil'), /6 mm breder en 18 mm korter/);
 });
 
@@ -136,7 +190,7 @@ test('ander vel: de tussenruimte volgt het gekozen papier', async t => {
 
 test('ander vel: verkeerd papier gekozen, dan noemt de app het papier dat wel past', async t => {
   const p = await open(t);
-  await maten(p, {});
+  await maten(p, { lw: 61 });
   await p.click('#pLetter');
   assert.match(await p.textContent('#tussen'), /Op A4 klopt het wel/);
   await p.check('#zelf'); await vul(p, 'gy', 5);
@@ -250,19 +304,12 @@ test('markeringen uit de vorige versie van de app blijven bestaan', async t => {
   assert.equal(await vakken(p), 'SSX------');
 });
 
-for (const [locale, timezoneId, winkel] of [
-  ['nl-NL', 'Europe/Amsterdam', 'amazon.de'], ['en-US', 'Europe/Madrid', 'amazon.de'], ['fr-FR', 'Europe/Madrid', 'amazon.fr'],
-  ['en-US', 'America/New_York', 'amazon.com'], ['en-CA', 'America/Toronto', 'amazon.com'],
-]) test(`winkel voor ${locale} in ${timezoneId}: ${winkel}`, async t => {
-  const p = await open(t, { locale, timezoneId });
-  assert.equal(await p.textContent('#koop a'), `Apostrophe Games A4 op ${winkel}`);
-});
-
 // papier en eerste en laatste sticker in mm, inclusief uitloop: [links, boven, breed, hoog]
 for (const [vel, papier, eerste, laatste] of [
   ['ag', [210, 297], [9, 15, 62, 87], [139, 195, 62, 87]],
   ['a8', [210, 297], [4.7, 13.1, 99.1, 67.7], [106.3, 216.2, 99.1, 67.7]],
   ['us6', [215.9, 279.4], [3.97, 12.7, 101.6, 84.67], [110.33, 182.04, 101.6, 84.67]],
+  ['blancoUS', [215.9, 279.4], [19.95, 6.3, 56, 87.6], [139.95, 185.5, 56, 87.6]],
   ['blanco', [210, 297], [17, 13.1, 56, 87.6], [137, 196.3, 56, 87.6]],
 ]) test(`pdf op ware grootte: ${vel}`, async t => {
   const p = await open(t);
