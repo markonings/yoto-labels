@@ -2,7 +2,7 @@
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Yoto labels printen</title>
 <meta name="description" content="Print je eigen labels voor Yoto-kaarten op het A4-stickervel van Apostrophe Games: 9 stickers van 60 × 85 mm, op ware grootte.">
-<meta name="theme-color" content="#2b36ff">
+<meta name="theme-color" content="#d63a0f">
 <meta name="claude:search" content="Labelprinter voor Yoto-kaarten: upload jpg's, plaats ze op het A4-stickervel van Apostrophe Games met 9 stickers van 60 bij 85 mm (3 bij 3) en download een printklare pdf op ware grootte. Met uitsnede, aantallen, testvel en printercorrectie. Blauwe kop, lila pagina en een groot voorbeeld van het vel. Ook wel: label maker, stickervel, sticker sheet template.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -11,14 +11,14 @@
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Stijl: marcogamers-design (claude-setup). Namen en waarden van de variabelen komen daarvandaan. */
+/* Stijl: marcogamers-design (claude-setup). De opbouw komt daarvandaan; deze app heeft eigen kleuren: oranje is het merk, lichtblauw de volgende stap. */
 @font-face{font-family:"Anybody";src:url("fonts/anybody.woff2") format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
 @font-face{font-family:"Hanken Grotesk";src:url("fonts/hanken-grotesk.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light dark;
---mg-blue:#2b36ff;--mg-blue-hover:#4a54ff;--mg-pink:#ffb0e0;--mg-pink-hover:#ff94d5;--mg-ink:#0b0d2e;--mg-ink-soft:#50547f;--mg-lilac:#eceeff;--mg-lilac-2:#dfe2ff;
---surface-page:light-dark(#eceeff,#0b0d2e);--surface-card:light-dark(#fff,#1b1e4b);--surface-card-2:light-dark(#dfe2ff,#2a2e66);
---text-primary:light-dark(#0b0d2e,#f3f4ff);--text-secondary:light-dark(#50547f,#b4b8e6);--text-accent:light-dark(#2b36ff,#b9beff);
---selected:light-dark(#0b0d2e,#fff);--selected-text:light-dark(#fff,#0b0d2e);--bad:light-dark(#b8230a,#ffb3a1);--focus:light-dark(#0b0d2e,#f3f4ff);
+--brand:#d63a0f;--brand-2:#b52d08;--accent:#bfe6ff;--accent-2:#98d6ff;--ink:#33100a;--ink-soft:#7a4a3c;--tint:#ffdccf;
+--surface-page:light-dark(#ffeee8,#2a0d05);--surface-card:light-dark(#fff,#451a0e);--surface-card-2:light-dark(#ffdccf,#5e2818);
+--text-primary:light-dark(#33100a,#fff1ec);--text-secondary:light-dark(#7a4a3c,#eab9a8);--text-accent:light-dark(#b52d08,#ffb89e);
+--selected:light-dark(#33100a,#fff);--selected-text:light-dark(#fff,#33100a);--bad:#7d0a2e;--bad-vlak:#ffd3dd;--focus:light-dark(#33100a,#fff1ec);
 --radius-sm:10px;--radius-md:14px;--radius-xl:32px;--radius-pill:999px;
 --font-sans:"Hanken Grotesk",system-ui,sans-serif;--font-display:"Anybody","Arial Black",sans-serif;--ease-spring:cubic-bezier(.3,1.5,.5,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -33,27 +33,27 @@ button:hover:not(:disabled){border-radius:22px}
 button:disabled{opacity:.5;cursor:default}
 button[aria-pressed=true]{background:var(--selected);color:var(--selected-text);border-radius:var(--radius-pill)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-::selection{background:var(--mg-pink);color:var(--mg-ink)}
+::selection{background:var(--accent);color:var(--ink)}
 [hidden]{display:none!important}
 
 /* Kop */
-.top{background:var(--mg-blue);color:#fff;--focus:#fff;padding:clamp(24px,3vw,40px) max(16px,calc(50vw - 624px))}
+.top{background:var(--brand);color:#fff;--focus:#fff;padding:clamp(24px,3vw,40px) max(16px,calc(50vw - 624px))}
 .top h1{font:850 clamp(28px,4vw,48px)/1.02 var(--font-display);font-stretch:88%;letter-spacing:-.02em}
 #taal{display:flex;gap:4px;justify-content:flex-end;margin-bottom:8px}
-#taal button{width:auto;min-height:44px;padding:0 16px;font-size:16px}#taal button[aria-pressed=true]{background:#fff;color:var(--mg-ink)}
+#taal button{width:auto;min-height:44px;padding:0 16px;font-size:16px}#taal button[aria-pressed=true]{background:#fff;color:var(--ink)}
 @media(min-width:801px){#taal{float:right;margin:0}}
-#geprint{margin-top:20px;padding:16px 20px;border-radius:var(--radius-md);background:#fff;color:var(--mg-ink);--focus:var(--mg-ink)}
-#geprint p{flex:1 1 300px;font-weight:600}#geprint #jaGeprint{background:var(--mg-ink);color:#fff}#geprint #neeGeprint{background:var(--mg-lilac-2);color:var(--mg-ink)}
-.mid{display:flex;margin-top:.16em;font-size:clamp(80px,9vw,112px);font-weight:900;line-height:.88;letter-spacing:0}
+#geprint{margin-top:20px;padding:16px 20px;border-radius:var(--radius-md);background:#fff;color:var(--ink);--focus:var(--ink)}
+#geprint p{flex:1 1 300px;font-weight:600}#geprint #jaGeprint{background:var(--ink);color:#fff}#geprint #neeGeprint{background:var(--tint);color:var(--ink)}
+.mid{display:flex;color:var(--accent);margin-top:.16em;font-size:clamp(80px,9vw,112px);font-weight:900;line-height:.88;letter-spacing:0}
 .mid i{font-style:normal;font-stretch:var(--w);animation:widen .9s .15s var(--ease-spring) backwards}
 @keyframes widen{from{font-stretch:50%}}
 .under{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between;margin-top:16px}
 .under p{max-width:44ch;font-size:18px;font-weight:500}
-.top button{min-height:54px;padding:0 26px;border-radius:var(--radius-pill);background:var(--mg-blue-hover);color:#fff;font:850 18px/1 var(--font-display);font-stretch:92%;letter-spacing:-.02em}
+.top button{min-height:54px;padding:0 26px;border-radius:var(--radius-pill);background:var(--brand-2);color:#fff;font:850 18px/1 var(--font-display);font-stretch:92%;letter-spacing:-.02em}
 .top button:hover:not(:disabled){border-radius:18px}
-/* Roze is de volgende stap: eerst kiezen, daarna downloaden */
-body:not(.has) #add,.has #pdf{background:var(--mg-pink);color:var(--mg-ink)}
-body:not(.has) #add:hover,.has #pdf:hover{background:var(--mg-pink-hover)}
+/* Lichtblauw is de volgende stap: eerst kiezen, daarna downloaden */
+body:not(.has) #add,.has #pdf{background:var(--accent);color:var(--ink)}
+body:not(.has) #add:hover,.has #pdf:hover{background:var(--accent-2)}
 
 /* Vel */
 main{max-width:1280px;margin:auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 32px;align-items:start}
@@ -61,11 +61,11 @@ main{max-width:1280px;margin:auto;padding:24px 16px 48px;display:grid;grid-templ
 .view{position:sticky;top:16px;display:grid;gap:16px}
 .sheet{position:relative;overflow:hidden;aspect-ratio:var(--pw,210)/var(--ph,297);width:min(100%,calc((100vh - 130px)*var(--pw,210)/var(--ph,297)));min-width:min(100%,330px);margin:auto;background:#fff;border-radius:4px}
 .slot,.slot:hover:not(:disabled){border-radius:4%/2.8%}
-.slot{position:absolute;padding:0;min-height:0;background:var(--mg-lilac-2);color:var(--mg-ink-soft);font-size:14px;overflow:hidden}
+.slot{position:absolute;padding:0;min-height:0;background:var(--tint);color:var(--ink-soft);font-size:14px;overflow:hidden}
 .slot canvas{width:100%;height:100%;display:block}
-.slot[data-l]{touch-action:pan-y;cursor:pointer}.slot.sel{outline:4px solid var(--mg-blue);outline-offset:1px;cursor:grab;touch-action:none}
-.slot:focus-visible{outline:4px solid var(--mg-ink);outline-offset:1px}
-.slot.skip{background:repeating-linear-gradient(45deg,#b9beff 0 8px,var(--mg-lilac-2) 8px 16px);color:var(--mg-ink)}
+.slot[data-l]{touch-action:pan-y;cursor:pointer}.slot.sel{outline:4px solid var(--brand);outline-offset:1px;cursor:grab;touch-action:none}
+.slot:focus-visible{outline:4px solid var(--ink);outline-offset:1px}
+.slot.skip{background:repeating-linear-gradient(45deg,var(--accent) 0 8px,var(--tint) 8px 16px);color:var(--ink)}
 .slot i{position:absolute;border:1.5px dashed #fff;border-radius:6%/3.8%;box-shadow:0 0 0 1px #0007,inset 0 0 0 1px #0007;pointer-events:none}
 .pager{justify-content:center}.pager button{background:var(--surface-card)}.pager button[aria-pressed=true]{background:var(--selected)}
 #pg{padding:0 6px;font-weight:700}
@@ -92,13 +92,13 @@ input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--text-acc
 #vellen button[aria-pressed=true]{border-radius:22px}
 #vellen svg{flex:none;height:112px;width:auto;overflow:visible}
 #vellen b,#vellen small{display:block}#vellen small{margin-top:2px;font-size:14px;font-weight:500}
-#vellen .pa{fill:#fff;stroke:var(--mg-ink);stroke-width:1.5}.st{fill:var(--mg-blue);stroke:#fff;stroke-width:4}
-#vellen .kn .st{fill:var(--mg-lilac-2);stroke:var(--mg-blue);stroke-width:2.5;stroke-dasharray:7 5}
-#vellen text{fill:var(--mg-blue);font:900 150px var(--font-display);text-anchor:middle}
+#vellen .pa{fill:#fff;stroke:var(--ink);stroke-width:1.5}.st{fill:var(--brand);stroke:#fff;stroke-width:4}
+#vellen .kn .st{fill:var(--tint);stroke:var(--brand);stroke-width:2.5;stroke-dasharray:7 5}
+#vellen text{fill:var(--brand);font:900 150px var(--font-display);text-anchor:middle}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
 #info,#eigen,#tekst{display:grid;gap:14px}
 .hint{color:var(--text-secondary);font-size:14px}
-#msg{min-height:22px;font-weight:700}.warn{color:var(--bad);font-weight:700}#name{overflow-wrap:anywhere}
+#msg{min-height:22px;font-weight:700}.warn{padding:10px 14px;border-radius:var(--radius-md);background:var(--bad-vlak);color:var(--bad);font-weight:700}.warn:empty{display:none}#name{overflow-wrap:anywhere}
 ol{margin:0;padding-left:22px}li+li{margin-top:6px}li::marker{font-weight:800;color:var(--text-accent)}
 .card>button,.side>button{justify-self:start}
 .side>button{background:var(--surface-card)}
