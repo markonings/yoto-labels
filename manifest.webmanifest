@@ -6,7 +6,7 @@
   "scope": "./",
   "display": "browser",
   "background_color": "#d63a0f",
-  "theme_color": "#2b36ff",
+  "theme_color": "#d63a0f",
   "lang": "nl",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
